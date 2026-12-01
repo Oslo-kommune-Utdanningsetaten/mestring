@@ -6,8 +6,6 @@
   import type { MasterySchemaWithConfig } from '../../types/models'
   import ObservationMarkers from './ObservationMarkers.svelte'
 
-  const arrowHeadWidth = 40
-
   let {
     masterySchema,
     masteryValue = $bindable(),
@@ -35,6 +33,7 @@
   } = $derived(useMasteryCalculations(masterySchema))
 
   const thumbWidth = 40
+  const arrowHeadWidth = 40
   let inputContainerWidth = $state(0)
 
   const calculateThumbCenter = (value: number) =>
@@ -45,47 +44,11 @@
 
   const safeMasteryValue = $derived(calculateSafeMasteryValue(masteryValue))
 
-  const parseColor = (color: string) => {
-    const rgb = color.match(/rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/)
-    if (rgb) return { r: parseInt(rgb[1]), g: parseInt(rgb[2]), b: parseInt(rgb[3]), a: 1 }
-    const rgba = color.match(/rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([\d.]+)\s*\)/)
-    if (rgba)
-      return {
-        r: parseInt(rgba[1]),
-        g: parseInt(rgba[2]),
-        b: parseInt(rgba[3]),
-        a: parseFloat(rgba[4]),
-      }
-    const hex = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})?$/i.exec(color)
-    return hex
-      ? {
-          r: parseInt(hex[1], 16),
-          g: parseInt(hex[2], 16),
-          b: parseInt(hex[3], 16),
-          a: hex[4] !== undefined ? parseInt(hex[4], 16) / 255 : 1,
-        }
-      : { r: 0, g: 0, b: 0, a: 1 }
-  }
+  const gapColor = $derived(masteryLevels[0].color)
+  const indicatorColor = $derived(masteryLevels[masteryLevels.length - 1].color)
+  const stripeWidth = $derived(calculateValuePosition(masteryValue) / 10)
 
-  const interpolateColor = (color1: string, color2: string, t: number) => {
-    const c1 = parseColor(color1)
-    const c2 = parseColor(color2)
-    const r = Math.round(c1.r + (c2.r - c1.r) * t)
-    const g = Math.round(c1.g + (c2.g - c1.g) * t)
-    const b = Math.round(c1.b + (c2.b - c1.b) * t)
-    const a = c1.a + (c2.a - c1.a) * t
-    return a < 1 ? `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})` : `rgb(${r}, ${g}, ${b})`
-  }
-
-  const rungColor = $derived(
-    masteryLevels.length > 1
-      ? interpolateColor(
-          masteryLevels[0].color,
-          masteryLevels[masteryLevels.length - 1].color,
-          thumbXPosition / 100
-        )
-      : (masteryLevels[0]?.color ?? '#cccccc')
-  )
+  const marginTop = $derived(masterySchema?.config?.isMasteryValueVisible ? '5' : '3')
 
   // Set default value when masteryValue is null/undefined and schema is available
   $effect(() => {
@@ -96,10 +59,10 @@
 </script>
 
 {#snippet incrementIndicatorShape(faded: boolean)}
-  <div class="increment-indicator-shape" class:increment-indicator-faded={faded}>
-    <div class="increment-indicator-bar"></div>
-    <div class="increment-indicator-arrow"></div>
-  </div>
+  <div
+    class="increment-indicator-shape hatched-background"
+    class:increment-indicator-faded={faded}
+  ></div>
 {/snippet}
 
 {#if label}
@@ -118,7 +81,7 @@
           : 'justify-content-center text-center'}"
       style="width: {calculateRungWidth(index)}%;"
     >
-      <span class="pb-1 mx-2 lh-sm" style="color: {getContrastFriendlyTextColor(rungColor)};">
+      <span class="pb-1 mx-2 lh-sm">
         {masteryLevel.title}
       </span>
     </span>
@@ -128,7 +91,7 @@
     <div
       id="increment-indicator"
       title={`${safeMasteryValue}`}
-      style="--thumb-position: {thumbCenterX}px; --arrow-head-width: {arrowHeadWidth}px; --indicator-color: {rungColor};"
+      style="--thumb-position: {thumbCenterX}px; --arrow-head-width: {arrowHeadWidth}px; --indicator-color: {indicatorColor}; --gap-color: {gapColor}; --stripe-width: {stripeWidth};"
     >
       {@render incrementIndicatorShape(true)}
       <div class="increment-indicator-clip">
@@ -140,9 +103,7 @@
 </div>
 
 <div
-  class="input-container d-flex align-items-end mt-{masterySchema?.config?.isMasteryValueVisible
-    ? '5'
-    : '3'} mb-4"
+  class="input-container d-flex align-items-end mt-{marginTop} mb-4"
   bind:clientWidth={inputContainerWidth}
 >
   {#if masterySchema?.config?.isMasteryValueVisible}
@@ -192,6 +153,8 @@
     width: 100%;
     height: 40px;
     pointer-events: none;
+    filter: drop-shadow(1px 0 0 var(--indicator-color)) drop-shadow(-1px 0 0 var(--indicator-color))
+      drop-shadow(0 1px 0 var(--indicator-color)) drop-shadow(0 -1px 0 var(--indicator-color));
   }
 
   .increment-indicator-shape {
@@ -200,6 +163,15 @@
     top: 0;
     width: clamp(0px, var(--thumb-position), 100%);
     height: 40px;
+    clip-path: polygon(
+      0 10px,
+      calc(100% - var(--arrow-head-width)) 10px,
+      calc(100% - var(--arrow-head-width)) 0,
+      100% 50%,
+      calc(100% - var(--arrow-head-width)) 100%,
+      calc(100% - var(--arrow-head-width)) 30px,
+      0 30px
+    );
   }
 
   .increment-indicator-clip {
@@ -209,28 +181,19 @@
   }
 
   .increment-indicator-faded {
-    opacity: 0.5;
+    opacity: 0.1;
+    filter: drop-shadow(1px 0 0 var(--indicator-color)) drop-shadow(-1px 0 0 var(--indicator-color))
+      drop-shadow(0 1px 0 var(--indicator-color)) drop-shadow(0 -1px 0 var(--indicator-color));
   }
 
-  .increment-indicator-bar {
-    position: absolute;
-    left: 0;
-    top: 10px;
-    width: clamp(0px, calc(100% - var(--arrow-head-width)), 100%);
-    height: 20px;
-    background-color: var(--indicator-color);
-  }
-
-  .increment-indicator-arrow {
-    position: absolute;
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 0;
-    height: 0;
-    border-left: var(--arrow-head-width) solid var(--indicator-color);
-    border-top: 20px solid transparent;
-    border-bottom: 20px solid transparent;
+  .hatched-background {
+    background: repeating-linear-gradient(
+      120deg,
+      var(--indicator-color),
+      var(--indicator-color) calc(var(--stripe-width) * 1px),
+      var(--gap-color) calc(var(--stripe-width) * 1px),
+      var(--gap-color) 10px
+    );
   }
 
   #value-indicator {

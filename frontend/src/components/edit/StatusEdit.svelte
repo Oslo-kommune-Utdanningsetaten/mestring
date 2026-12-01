@@ -11,7 +11,7 @@
   import type { StatusTitleInput } from '../../types/models'
   import { statusCreate, statusUpdate, usersRetrieve } from '../../generated/sdk.gen'
 
-  import { areSchemaValuesConsistent } from '../../utils/masteryHelpers'
+  import { areSchemaValuesConsistent, useMasteryCalculations } from '../../utils/masteryHelpers'
   import { dataStore, currentUser } from '../../stores/data'
   import {
     fetchGoalsForSubjectAndStudent,
@@ -37,14 +37,14 @@
     status,
     onDone,
   }: {
-    status: Partial<StatusType>
+    status: Partial<StatusType> & { masteryValue: number }
     onDone: () => void
   } = $props()
 
   const isMasteryBarChartVisible = localStorage<boolean>('isMasteryBarChartVisible')
 
   let localStudent = $state<UserType | null>(null)
-  let localStatus = $state<Partial<StatusType> & { masteryValue?: number | null }>({
+  let localStatus = $state<Partial<StatusType> & { masteryValue: number }>({
     ...status,
     createdById: status.createdById || $currentUser.id,
   })
@@ -93,6 +93,7 @@
       $dataStore.masterySchemas.find(ms => ms.id === schemaId) || $dataStore.defaultMasterySchema
     )
   })
+  const calculations = $derived(useMasteryCalculations(currentMasterySchema))
 
   const getMasterySchemaForGoal = (goal: GoalType) => {
     return $dataStore.masterySchemas.find(ms => ms.id === goal.masterySchemaId)
@@ -207,7 +208,7 @@
     }
   }
 
-  const getUpdatedStatus = (): Partial<StatusType> => {
+  const getUpdatedStatus = (): Partial<StatusType> & { masteryValue: number } => {
     const updatedStatus = { ...localStatus }
     const statusCategory = $dataStore.statusCategories.find(
       cat => cat.id === localStatus.categoryId
@@ -222,7 +223,7 @@
         ms => ms.id === statusCategory.masterySchemaId
       )
       if (!areSchemaValuesConsistent([currentMasterySchema, nextMasterySchema])) {
-        updatedStatus.masteryValue = null // Reset mastery value if schemas are inconsistent
+        updatedStatus.masteryValue = calculations.defaultValue // Reset mastery value if schemas are inconsistent
       }
       updatedStatus.masterySchemaId = statusCategory.masterySchemaId
 
@@ -239,7 +240,7 @@
       updatedStatus.beginAt = status.beginAt?.split('T')[0]
       updatedStatus.endAt = status.endAt?.split('T')[0]
     }
-    return updatedStatus
+    return updatedStatus as Partial<StatusType> & { masteryValue: number }
   }
 
   $effect(() => {

@@ -96,6 +96,7 @@ export function useMasteryCalculations(masterySchema: MasterySchemaWithConfig | 
   const flatTrendThreshold = masterySchema?.config?.flatTrendThreshold || 1
   const isMasteryValueVisible = masterySchema?.config?.isMasteryValueVisible ?? false
 
+  // Calculates the position as a percentage of the total range
   const calculateValuePosition = (value: number): number =>
     maxValue === minValue
       ? 0

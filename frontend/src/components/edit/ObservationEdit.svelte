@@ -44,20 +44,22 @@
 
   // Sample tags for preview mode
   const allTagsPreview = ['Reflektert', 'Grundig', 'Nøyaktig', 'Velformulert']
-  const selectedTagsPreview = ['Velformulert']
+  const selectedTagsPreview = ['Nøyaktig']
 
   const isObservationUrlEnabled = localStorage<boolean>('isObservationUrlEnabled')
   const isHistoryVisibleOnMasteryInput = localStorage<boolean>('isHistoryVisibleOnMasteryInput')
-
-  let localObservation = $state<Partial<ObservationType> & { masteryValue?: number }>({})
-  let formContainer = $state<HTMLElement | null>(null)
-  let observations = $state<ObservationType[]>([])
-  let tagCollection = $state<TagCollectionType | undefined>(undefined)
 
   const masterySchema: MasterySchemaWithConfig = $derived(
     masterySchemaProp ?? $dataStore.masterySchemas.find(ms => ms.id === goal?.masterySchemaId)
   )
   const calculations = $derived(useMasteryCalculations(masterySchema))
+  let localObservation = $state<Partial<ObservationType> & { masteryValue: number }>({
+    masteryValue: observation?.masteryValue ?? calculations.defaultValue,
+  })
+  let formContainer = $state<HTMLElement | null>(null)
+  let observations = $state<ObservationType[]>([])
+  let tagCollection = $state<TagCollectionType | undefined>(undefined)
+
   const studentFirstName = $derived(student?.name.split(' ')[0] || 'eleven')
 
   const subject = $derived.by(() => {
@@ -196,12 +198,20 @@
 
     {#if masterySchema?.config?.isMasteryValueInputEnabled}
       <div class="my-4">
+        <label for="mastery-value" class="form-label">
+          Hvor godt mestrer {student?.name}
+          {#if goal?.title}
+            <mark>
+              {goal?.title}
+            </mark>
+          {:else}
+            dette {t('goal', { form: 'sin-def' })}?
+          {/if}
+        </label>
         <MasteryValueInput
           {masterySchema}
           {observations}
           bind:value={localObservation.masteryValue}
-          title="Hvor godt mestrer {student?.name} {goal?.title ||
-            'dette ' + t('goal', { form: 'sin-def' })}?"
         />
       </div>
     {/if}
@@ -304,6 +314,10 @@
 </div>
 
 <style>
+  label {
+    font-weight: 800;
+  }
+
   .observation-edit {
     width: 100%;
     max-width: 100%;

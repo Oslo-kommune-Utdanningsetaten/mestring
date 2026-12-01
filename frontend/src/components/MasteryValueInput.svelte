@@ -18,9 +18,9 @@
     title,
     isInputEnabled = true,
     observations = [],
-  } : {
+  }: {
     masterySchema: MasterySchemaType
-    value?: number | undefined | null
+    value: number
     title?: string
     isInputEnabled?: boolean
     observations?: ObservationType[]
