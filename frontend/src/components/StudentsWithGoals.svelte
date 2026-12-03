@@ -54,15 +54,15 @@
   const gridTemplateColumns = $derived.by(() => {
     const nameCol = 'minmax(10rem, 16rem)'
     const normalCol = 'minmax(7rem, auto)'
-    const statusCol = '13rem'
+    const statusCol = 'max-content'
     const cols: string[] = [nameCol]
-    if ($dataStore.currentSchool?.isStatusEnabled && subject) {
-      cols.push(statusCol) // status column needs more space
-    }
     if ($isSubjectPolarChartVisible) {
       cols.push('7rem') // polar chart column stays fixed
     }
     goals.forEach(() => cols.push(normalCol)) // one column per goal
+    if ($dataStore.currentSchool?.isStatusEnabled && subject) {
+      cols.push(statusCol) // status column needs more space
+    }
     return cols.join(' ')
   })
 
@@ -140,10 +140,13 @@
 
   $effect(() => {
     if (!gridElement) return
+    sortedStudents // re-observe when rows change
+    goals // re-observe when goals change
     const obs = new ResizeObserver(() => {
       gridScrollWidth = gridElement!.scrollWidth
     })
     obs.observe(gridElement)
+    for (const child of gridElement.children) obs.observe(child)
     return () => obs.disconnect()
   })
 </script>
@@ -168,9 +171,6 @@
       Elev{getSortIndicator('name')}
     </button>
   </span>
-  {#if $dataStore.currentSchool.isStatusEnabled && subject}
-    <span class="item header header-row">Status</span>
-  {/if}
   {#if $isSubjectPolarChartVisible}
     <span class="item header header-row">Oversikt</span>
   {/if}
@@ -189,27 +189,14 @@
       </button>
     </span>
   {/each}
+  {#if $dataStore.currentSchool.isStatusEnabled && subject}
+    <span class="item header header-row">Status</span>
+  {/if}
 
   {#each sortedStudents as student (student.id)}
     <span class="item student-name">
       <UserNameLink user={student} />
     </span>
-    {#if $dataStore.currentSchool.isStatusEnabled && subject}
-      <span class="item centered">
-        <div class="status-controls">
-          {#key statusesKey}
-            <Statuses {student} {subject} />
-          {/key}
-
-          <StatusWidgets
-            {student}
-            {subject}
-            onRefreshRequired={() => onRefreshRequired()}
-            widgets={['create']}
-          />
-        </div>
-      </span>
-    {/if}
     {#if $isSubjectPolarChartVisible && student && subject}
       <span class="item centered p-1">
         <div class="chart-wrapper">
@@ -242,6 +229,22 @@
         </span>
       </span>
     {/each}
+    {#if $dataStore.currentSchool.isStatusEnabled && subject}
+      <span class="item centered">
+        <div class="status-controls">
+          {#key statusesKey}
+            <Statuses {student} {subject} />
+          {/key}
+
+          <StatusWidgets
+            {student}
+            {subject}
+            onRefreshRequired={() => onRefreshRequired()}
+            widgets={['create']}
+          />
+        </div>
+      </span>
+    {/if}
   {/each}
 </div>
 
