@@ -541,6 +541,7 @@
           label={`Gruppe${t('goal', { form: 'plu-indef' })} ${school.isGroupGoalEnabled ? '' : 'IKKE'} tilgjengelig`}
           labelPosition="right"
           isSwitch="true"
+          class="mb-2"
           aria-checked={school.isGroupGoalEnabled}
           checked={school.isGroupGoalEnabled}
           onchange={() => toggleGroupGoalEnabled()}
@@ -548,7 +549,6 @@
 
         <pkt-checkbox
           id={'goal-title' + school.id}
-          class="ms-1"
           label={`Fritekst-tittel på ${t('goal', { form: 'plu-indef' })} ${school.isGoalTitleEnabled ? '' : 'IKKE'} tilgjengelig`}
           labelPosition="right"
           isSwitch="true"
@@ -623,6 +623,7 @@
           label={`Elever har ${school.isServiceEnabledForStudents ? '' : 'IKKE'} tilgang til tjenesten`}
           labelPosition="right"
           isSwitch="true"
+          class="mb-2"
           aria-checked={school.isServiceEnabledForStudents}
           checked={school.isServiceEnabledForStudents}
           onchange={() => toggleServiceEnabledForStudents()}
@@ -630,7 +631,6 @@
 
         <pkt-checkbox
           id={'student-create-access-' + school.id}
-          class="ms-1"
           label={`Elever har ${school.isCreateEnabledForStudents ? '' : 'IKKE'} skrivetilgang (egenvurdering)`}
           labelPosition="right"
           isSwitch="true"
