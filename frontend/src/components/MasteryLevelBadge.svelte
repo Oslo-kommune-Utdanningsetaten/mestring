@@ -5,7 +5,6 @@
     MISSING_REASON_NO_GOALS,
     MASTERY_BADGE_VARIANTS,
   } from '../utils/constants'
-  import { localStorage } from '../stores/localStorage'
   import { currentUser, currentSchool } from '../stores/data'
   import { t } from '../stores/translations'
 

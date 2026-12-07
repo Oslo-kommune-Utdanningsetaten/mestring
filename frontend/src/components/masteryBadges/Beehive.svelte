@@ -79,7 +79,8 @@
       class="trend-box missing-mastery void-badge"
       style="width: {trendBoxSizeX + masteryIndicatorOutcrop * 2}px; height: {trendBoxSizeY}px;"
       title="{t('goal', { form: 'sin-indef', capitalize: true })} mangler"
-    ></span>{/if}
+    ></span>
+  {/if}
 </span>
 
 <style>

@@ -321,15 +321,11 @@
                       ></pkt-icon>
                     {/if}
                   </span>
-                  <!-- Numbering -->
-                  <span>
-                    {goal.sortOrder || index + 1}
-                  </span>
-                  <!-- Goal type icon -->
-                  <span class="goal-type-icon"><GroupSVG /></span>
                   <!-- Goal title -->
                   <span>
-                    {$dataStore.currentSchool.isGoalTitleEnabled ? goal.title : ''}
+                    {$dataStore.currentSchool.isGoalTitleEnabled
+                      ? goal.title
+                      : goal.sortOrder || index + 1}
                   </span>
                   <!-- Actions -->
                   <span>
@@ -432,7 +428,7 @@
 
   .goal-row {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr 20fr 2fr;
+    grid-template-columns: 1fr 20fr 2fr;
     column-gap: 5px;
     background-color: var(--bs-light);
     min-height: 3rem;

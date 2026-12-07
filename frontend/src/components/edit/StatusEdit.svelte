@@ -20,7 +20,10 @@
     generateStatusTitle,
     getDateSpanForStatusCategory,
   } from '../../utils/functions'
-  import { STATUS_CATEGORY_TITLE_BY_NAME } from '../../utils/constants'
+  import {
+    STATUS_CATEGORY_TITLE_BY_NAME,
+    MISSING_REASON_NO_OBSERVATIONS,
+  } from '../../utils/constants'
   import { localStorage } from '../../stores/localStorage'
   import { addAlert } from '../../stores/alerts'
   import { trackEvent } from '../../stores/analytics'
@@ -295,7 +298,6 @@
             <div class="d-flex flex-column gap-2 mt-2">
               {#each studentGoals as goal}
                 <div class="goal-row">
-                  <span>{goal.sortOrder}</span>
                   {#if goal.isIndividual}
                     <span title="Individuelt {t('goal', { form: 'sin-indef' })}">
                       <pkt-icon name="person"></pkt-icon>
@@ -306,28 +308,25 @@
                     </span>
                   {/if}
 
-                  {#if $dataStore.currentSchool.isGoalTitleEnabled}
-                    <span class="goal-title">
+                  <span class="goal-title">
+                    {#if $dataStore.currentSchool.isGoalTitleEnabled}
                       {goal.title}
-                    </span>
-                  {/if}
+                    {:else}
+                      {goal.sortOrder}
+                    {/if}
+                  </span>
 
                   <span class="goal-stats">
-                    {#if goal.masteryData}
-                      <MasteryLevelBadge
-                        masteryData={goal.masteryData}
+                    <MasteryLevelBadge
+                      masteryData={goal.masteryData}
+                      masterySchema={getMasterySchemaForGoal(goal)}
+                      dataMissingReason={MISSING_REASON_NO_OBSERVATIONS}
+                    />
+                    {#if $isMasteryBarChartVisible}
+                      <MasteryBarChart
+                        data={goal.observations?.map((o: ObservationType) => o.masteryValue)}
                         masterySchema={getMasterySchemaForGoal(goal)}
                       />
-                      {#if $isMasteryBarChartVisible}
-                        <MasteryBarChart
-                          data={goal.observations?.map((o: ObservationType) => o.masteryValue)}
-                          masterySchema={getMasterySchemaForGoal(goal)}
-                        />
-                      {/if}
-                    {:else}
-                      Ingen {t('observation', { form: 'plu-indef' })} for dette {t('goal', {
-                        form: 'sin-def',
-                      })}
                     {/if}
                   </span>
                 </div>
@@ -469,7 +468,7 @@
               id="feedforward"
               class="form-control rounded-0 border-2 border-primary"
               bind:value={localStatus.feedforward}
-              placeholder="Konkret, hva kan {studentFirstName} gjøre for å forbedre seg?"
+              placeholder="Konkret, trenger {studentFirstName} akkurat nå?"
               rows="4"></textarea>
           </div>
         {/if}
@@ -520,7 +519,7 @@
 
   .goal-row {
     display: grid;
-    grid-template-columns: auto auto minmax(max-content, 30ch) 1fr;
+    grid-template-columns: auto minmax(0, 30ch) 1fr;
     gap: 0.75rem;
     padding: 0.5rem 0.75rem;
     background-color: #fff;
@@ -540,6 +539,7 @@
 
   .goal-stats {
     gap: 0.5rem;
+    justify-content: flex-end;
   }
 
   .field-group {
@@ -577,11 +577,6 @@
 
   @media (max-width: 480px) {
     .goal-row {
-      grid-template-columns: auto auto 1fr;
-    }
-
-    .goal-title {
-      grid-column: 1 / -1;
     }
   }
 </style>
