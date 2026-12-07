@@ -142,12 +142,12 @@
     if (!gridElement) return
     sortedStudents // re-observe when rows change
     goals // re-observe when goals change
-    const obs = new ResizeObserver(() => {
+    const resizeObserver = new ResizeObserver(() => {
       gridScrollWidth = gridElement!.scrollWidth
     })
-    obs.observe(gridElement)
-    for (const child of gridElement.children) obs.observe(child)
-    return () => obs.disconnect()
+    resizeObserver.observe(gridElement)
+    for (const child of gridElement.children) resizeObserver.observe(child)
+    return () => resizeObserver.disconnect()
   })
 </script>
 
