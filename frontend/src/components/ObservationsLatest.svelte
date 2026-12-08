@@ -90,7 +90,7 @@
     return getMasteryLevelColorByValue(observation.masteryValue as number, masterySchema)
   }
 
-  const getMasteryLevelTitle = (observation: ObservationType): string | null => {
+  const getMasteryLevelTitle = (observation: ObservationType): string | null | undefined => {
     const masterySchema = getMasterySchemaForObservation(observation)
     if (!masterySchema || !isNumber(observation.masteryValue)) {
       return null
