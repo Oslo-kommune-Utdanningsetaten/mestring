@@ -197,7 +197,7 @@
     </h3>
 
     {#if masterySchema?.config?.isMasteryValueInputEnabled}
-      <div class="my-4">
+      <div class="mt-4 mb-5">
         <label for="mastery-value" class="form-label">
           Hvor godt mestrer {student?.name}
           {#if goal?.title}
