@@ -123,6 +123,7 @@
       <div class="observation-row card shadow-sm mt-4">
         <div class="observation-meta-panel">
           <div class="observation-header-row">
+            <!-- Student -->
             {#if viewMode !== 'student'}
               <UserTag
                 userId={observation.studentId}
@@ -130,7 +131,11 @@
                 href="/students/{observation.studentId}"
               />
             {/if}
+
+            <!-- Subject -->
             <SubjectTag subjectId={observation.subjectId} />
+
+            <!-- Goal -->
             {#if cachedGoals[observation.goalId]}
               <span class="observation-goal">
                 <Link to={`/students/${observation.studentId}/?expanded=${observation.goalId}`}>
@@ -147,25 +152,28 @@
               ></span>
             {/if}
           </div>
+          <!-- Visibility, timestamp and author info -->
           <div>
             <ObservationVisibilityMarker {observation} />
             <span class="observation-author">
               <AuthorInfo item={observation} />
             </span>
           </div>
+
+          <!-- Buttons for observation actions -->
+          {#if studentsById[observation.studentId] && cachedGoals[observation.goalId]}
+            <div class="observation-widgets-panel">
+              <ObservationWidgets
+                {observation}
+                goal={cachedGoals[observation.goalId]}
+                student={studentsById[observation.studentId]}
+                subject={subjects.find(s => s.id === observation.subjectId)}
+                onRefreshRequired={() => fetchObservations()}
+                widgets={['view', 'delete', 'update', 'productUrl']}
+              />
+            </div>
+          {/if}
         </div>
-        {#if studentsById[observation.studentId] && cachedGoals[observation.goalId]}
-          <div class="observation-widgets-panel">
-            <ObservationWidgets
-              {observation}
-              goal={cachedGoals[observation.goalId]}
-              student={studentsById[observation.studentId]}
-              subject={subjects.find(s => s.id === observation.subjectId)}
-              onRefreshRequired={() => fetchObservations()}
-              widgets={['view', 'delete', 'update', 'productUrl']}
-            />
-          </div>
-        {/if}
         <div class="observation-right-panel">
           <div
             class="observation-mastery-panel"
@@ -233,16 +241,12 @@
     gap: 0.75rem;
   }
 
-  .observation-tags {
-    flex: 1 1 100%;
-  }
-
   .observation-meta-panel {
     flex: 1 1 100%;
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.5em;
+    gap: 1rem;
   }
 
   .observation-widgets-panel {
@@ -251,7 +255,7 @@
     justify-content: flex-start;
     flex-shrink: 0;
     width: 100%;
-    padding: 0;
+    padding: 0 0;
   }
 
   .observation-header-row {
@@ -306,7 +310,6 @@
   @media (min-width: 768px) {
     .observation-widgets-panel {
       width: 12rem;
-      padding: 0 0.75rem;
     }
 
     .observation-meta-panel {
@@ -314,7 +317,7 @@
     }
 
     .observation-right-panel {
-      width: 40%;
+      width: 50%;
     }
   }
 
