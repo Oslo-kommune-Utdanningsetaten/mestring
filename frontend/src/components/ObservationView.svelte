@@ -11,7 +11,7 @@
   import AuthorInfo from './AuthorInfo.svelte'
   import MasterySchemaLevels from './MasterySchemaLevels.svelte'
   import Link from './Link.svelte'
-  import TagsView from './TagsView.svelte'
+  import Tags from './Tags.svelte'
 
   const {
     student,
@@ -88,7 +88,7 @@
     {#if masterySchema?.config?.isSubjectTagsEnabled}
       <div class="mb-5">
         <h4 class="mb-3">Tags</h4>
-        <TagsView tags={(localObservation?.tags || []) as string[]} />
+        <Tags tags={(localObservation?.tags || []) as string[]} />
       </div>
     {/if}
 

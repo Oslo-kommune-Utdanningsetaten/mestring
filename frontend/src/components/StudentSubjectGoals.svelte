@@ -12,7 +12,7 @@
   import { t } from '../stores/translations'
 
   import Link from './Link.svelte'
-  import TagsView from './TagsView.svelte'
+  import Tags from './Tags.svelte'
   import MasteryLevelBadge from './MasteryLevelBadge.svelte'
   import MasteryBarChart from './MasteryBarChart.svelte'
   import ButtonMini from './ButtonMini.svelte'
@@ -279,7 +279,7 @@
               </span>
               {#if hasTags}
                 <span>
-                  <TagsView tags={(observation?.tags || []) as string[]} />
+                  <Tags tags={(observation?.tags || []) as string[]} />
                 </span>
               {/if}
               <span class="observation-widgets">

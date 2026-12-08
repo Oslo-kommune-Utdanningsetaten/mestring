@@ -14,7 +14,7 @@
   import Link from './Link.svelte'
   import ObservationWidgets from './edit/ObservationWidgets.svelte'
   import ObservationVisibilityMarker from './ObservationVisibilityMarker.svelte'
-  import TagsView from './TagsView.svelte'
+  import Tags from './Tags.svelte'
 
   const limit = 10
   let { masterySchemas, currentSchool, currentUser, subjects } = $derived($dataStore)
@@ -224,7 +224,7 @@
             {/if}
           </div>
           {#if observation.tags}
-            <TagsView tags={(observation?.tags || []) as string[]} />
+            <Tags tags={(observation?.tags || []) as string[]} />
           {/if}
         </div>
       </div>

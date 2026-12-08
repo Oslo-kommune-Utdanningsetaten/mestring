@@ -25,6 +25,7 @@
   import ButtonMini from '../ButtonMini.svelte'
   import MasteryValueInput from '../MasteryValueInput.svelte'
   import TagsSelect from '../inputs/TagsSelect.svelte'
+  import Tags from '../Tags.svelte'
 
   const {
     student,
@@ -236,7 +237,7 @@
         ? selectedTagsPreview
         : ((localObservation?.tags || []) as string[])}
       <div class="mt-5 mb-3">
-        <TagsSelect {allTags} {selectedTags} onChange={handleTagsChange} />
+        <Tags tags={allTags} {selectedTags} onChange={handleTagsChange} />
       </div>
     {/if}
 
