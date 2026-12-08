@@ -52,7 +52,7 @@
 
   // Compute grid template columns based on which features are enabled
   const gridTemplateColumns = $derived.by(() => {
-    const nameCol = 'minmax(10rem, 16rem)'
+    const nameCol = 'max-content'
     const normalCol = 'minmax(7rem, auto)'
     const statusCol = 'max-content'
     const cols: string[] = [nameCol]
@@ -296,6 +296,13 @@
   .students-grid .item.student-name {
     justify-content: flex-start;
     border-left: 1px solid var(--bs-border-color);
+    position: sticky;
+    left: 0;
+    z-index: 3;
+  }
+
+  .students-grid .item.student-name {
+    background-color: var(--bs-body-bg);
   }
 
   .sortable {

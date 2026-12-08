@@ -235,19 +235,15 @@
       <div class="group-svg" title="Gruppe" aria-hidden="true">
         <GroupSVG />
       </div>
-      <div>
-        <h2 title="Gruppe">
-          {getGroupLabel(group, { isGroupNameEnabled: true, includeEarlierYear: true })}
-        </h2>
-        <h3 class="text-secondary group-subtitle">
-          <GroupTag {group} isGroupTypeNameEnabled={true} />
-          {#if group.subjectId}
-            <SubjectTag subjectId={group.subjectId} href="/subjects/{group.subjectId}" />
-          {/if}
-        </h3>
-      </div>
+      <h2 title="Gruppe">
+        {getGroupLabel(group, { isGroupNameEnabled: true, includeEarlierYear: true })}
+      </h2>
     </div>
-    <div class="d-flex align-items-center gap-2 mt-1">
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+      <GroupTag {group} isGroupTypeNameEnabled={true} />
+      {#if group.subjectId}
+        <SubjectTag subjectId={group.subjectId} href="/subjects/{group.subjectId}" />
+      {/if}
       {#each teachers as teacher}
         <UserTag
           user={teacher}

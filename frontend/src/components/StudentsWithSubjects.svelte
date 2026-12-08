@@ -60,7 +60,7 @@
 
   // Compute grid template columns
   const gridTemplateColumns = $derived(
-    ['minmax(10rem, 16rem)', ...subjects.map(() => 'minmax(8rem, auto)')].join(' ')
+    ['max-content', ...subjects.map(() => 'minmax(8rem, auto)')].join(' ')
   )
 
   // Sorted students list
@@ -322,6 +322,18 @@
   .students-grid .item.student-name {
     justify-content: flex-start;
     border-left: 1px solid var(--bs-border-color);
+    position: sticky;
+    left: 0;
+  }
+
+  .students-grid .item.header:first-child {
+    z-index: 11;
+  }
+
+  .students-grid .item.student-name {
+    align-items: center;
+    background-color: var(--bs-body-bg);
+    z-index: 3;
   }
 
   .sortable {
