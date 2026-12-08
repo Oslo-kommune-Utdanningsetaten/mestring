@@ -27,7 +27,7 @@
     {@const isSelected = selectedTags.includes(tag)}
     <button
       type="button"
-      class="tag"
+      class="tag-button"
       class:selected={isSelected}
       class:unselected={!isSelected}
       aria-pressed={isSelected}
@@ -38,7 +38,9 @@
       {:else}
         <CircleSVG />
       {/if}
-      {tag}
+      <span class="label">
+        {tag}
+      </span>
     </button>
   {/each}
 </div>
@@ -50,16 +52,20 @@
     gap: 0.5rem;
   }
 
-  .tag {
+  .label {
+    margin-left: 0.25rem;
+    white-space: nowrap;
+  }
+
+  button {
     border: 2px solid #d8e0ea;
     border-radius: 3px;
-    background: #fff;
     color: var(--bs-primary);
     padding: 0.35rem 0.75rem;
     font-weight: 600;
-    cursor: pointer;
     display: inline-flex;
     align-items: center;
+    text-align: left;
     gap: 0.4rem;
     transition:
       background-color 0.1s ease,
@@ -67,19 +73,20 @@
       color 0.1s ease;
   }
 
-  .tag:hover {
+  button:hover {
     border-color: #8eacd3;
     background: #eaf0f7;
   }
 
-  .tag.selected {
+  button.selected {
     border-color: var(--bs-primary);
     background: var(--bs-primary);
     color: white;
   }
 
-  .tag :global(svg) {
+  button :global(svg) {
     width: 1.25em;
     height: 1.25em;
+    flex-shrink: 0;
   }
 </style>
