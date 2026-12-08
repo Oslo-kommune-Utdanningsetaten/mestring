@@ -76,7 +76,7 @@
             />
           </div>
 
-          <div class="subject-name">
+          <div class="subject-name ms-2">
             {#if group.subjectId}
               <SubjectTag subjectId={group.subjectId} href="/subjects/{group.subjectId}" />
             {/if}
@@ -94,7 +94,7 @@
               {/each}
             </div>
 
-            <div class="text-end text-nowrap">
+            <div class="student-count text-end text-nowrap">
               {#if $hasUserAccessToPath('/students')}
                 <Link
                   to={urlStringFrom({ group: group.id }, { path: '/students', mode: 'replace' })}
@@ -135,6 +135,22 @@
 
   .group-teachers {
     justify-self: start;
+  }
+
+  @media (max-width: 767.98px) {
+    .group-row {
+      grid-template-columns: auto 1fr;
+      row-gap: 0.5rem;
+    }
+
+    .group-teachers,
+    .student-count {
+      grid-column: 1 / -1;
+    }
+
+    .student-count {
+      text-align: start !important;
+    }
   }
 
   .group-name {
