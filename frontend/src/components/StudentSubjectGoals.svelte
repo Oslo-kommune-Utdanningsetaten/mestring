@@ -205,11 +205,6 @@
         {/if}
       </span>
 
-      <!-- Goal order -->
-      <span class="item">
-        {goal.sortOrder || index + 1}
-      </span>
-
       <!-- Goal type icon -->
       {#if goal.isIndividual}
         <span class="item" title="Individuelt {t('goal', { form: 'sin-indef' })}">
@@ -223,7 +218,7 @@
 
       <!-- Goal title -->
       <span class="item">
-        {$dataStore.currentSchool.isGoalTitleEnabled ? goal.title : ''}
+        {$dataStore.currentSchool.isGoalTitleEnabled ? goal.title : goal.sortOrder || index + 1}
       </span>
 
       <!-- Stats widgets -->
@@ -372,7 +367,7 @@
 
   .goal-primary-row {
     display: grid;
-    grid-template-columns: auto auto auto minmax(0, 1fr) auto auto auto;
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto auto;
     column-gap: 0.5rem;
     align-items: center;
   }
@@ -398,8 +393,6 @@
   .goal-secondary-row {
     margin-top: 10px;
     margin-left: 6px;
-    padding-left: 30px;
-    border-left: 3px solid var(--bs-secondary);
   }
 
   .student-observations-row {
@@ -407,6 +400,9 @@
     grid-template-columns: 6fr 2fr 4fr;
     column-gap: 5px;
     align-items: center;
+    margin-left: 0.25rem;
+    padding-left: 1rem;
+    border-left: 3px solid var(--bs-gray);
   }
 
   .observation-widgets {
