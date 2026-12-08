@@ -133,3 +133,14 @@ State what you're missing, then propose targeted files to open. Do not guess sil
 - Keep explanations short. State the change, not the philosophy behind it.
 - If the user pushes back against complexity, switch to the simpler path immediately. Do not defend the elaborate option.
 - Ask clarifying questions only when the answer would change which files or approach to use.
+
+## Terminal / Shell Usage
+
+The terminal is locked down. Only these commands are auto-approved: `echo`, `ls`, `dir`, `cat`, `head`, `tail`.
+
+- Do NOT run any other shell command. That includes `grep`, `find`, `rg`, `sed`, `awk`, `git` (other than `git diff`), `npm`, `npx`, `python`, `poetry`, `docker`, and chained or piped commands (`&&`, `|`, `;`, `cd …`).
+- Do NOT ask for permission to run blocked commands, and do NOT suggest that the user allow them.
+- Read files with the editor's file-read tool. Use `ls` only to list directories.
+- To find code, follow the Priority Scan Order above and open files directly. If you can't find something that way, ask the user which file to look in.
+- `curl`, `wget` and `git diff` may be allowed case by case. Ask only if the task is impossible to do without them.
+- Do not run builds, tests, linters or type checks. Tell the user which command to run (e.g. `npm run check`) and let them run it.
