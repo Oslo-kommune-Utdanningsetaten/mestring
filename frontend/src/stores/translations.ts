@@ -33,6 +33,12 @@ export const defaultTranslations: Record<string, any> = {
     'plu-indef': 'målbanker',
     'plu-def': 'målbanker',
   },
+  atRiskMonitoring: {
+    'sin-indef': 'resultatoppfølging',
+    'sin-def': 'resultatoppfølgingen',
+    'plu-indef': 'resultatoppfølginger',
+    'plu-def': 'resultatoppfølgingene',
+  },
 }
 
 const schoolUITranslations = derived(
