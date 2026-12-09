@@ -389,7 +389,7 @@
           type: 'success',
           message: `Opprettet bakgrunnsjobber for henting av grupper og brukere for ${orgNumber}`,
         })
-        router.navigate('/admin/data-maintenance-tasks/?back=/admin/schools/' + school.id)
+        router.navigate('/admin/data-maintenance-tasks/?back=/admin/school-settings')
       } else if (result.response.status === 409) {
         addAlert({
           type: 'warning',
