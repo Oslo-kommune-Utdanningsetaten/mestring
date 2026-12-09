@@ -15,24 +15,51 @@
   type Rgb = { r: number; g: number; b: number; a: number }
 
   const parseRgbString = (color: string): Rgb => {
-    const rgbMatch = color.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/)
+    const rgbMatch = color.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)/)
     if (rgbMatch) {
-      return { r: Number(rgbMatch[1]), g: Number(rgbMatch[2]), b: Number(rgbMatch[3]), a: 1 }
+      return {
+        r: Number(rgbMatch[1]),
+        g: Number(rgbMatch[2]),
+        b: Number(rgbMatch[3]),
+        a: rgbMatch[4] === undefined ? 1 : Number(rgbMatch[4]),
+      }
     }
-    const hexMatch = color.match(/^#([0-9a-fA-F]{6})$/)
+    const hexMatch = color.match(/^#([0-9a-fA-F]{6})([0-9a-fA-F]{2})?$/)
     if (hexMatch) {
       const hex = hexMatch[1]
       return {
         r: parseInt(hex.slice(0, 2), 16),
         g: parseInt(hex.slice(2, 4), 16),
         b: parseInt(hex.slice(4, 6), 16),
-        a: 1,
+        a: hexMatch[2] ? parseInt(hexMatch[2], 16) / 255 : 1,
+      }
+    }
+    const hslMatch = color.match(
+      /hsla?\(\s*([\d.]+)(?:deg)?\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%\s*(?:,\s*([\d.]+)\s*)?\)/,
+    )
+    if (hslMatch) {
+      const h = Number(hslMatch[1])
+      const s = Number(hslMatch[2]) / 100
+      const l = Number(hslMatch[3]) / 100
+      const k = (n: number) => (n + h / 30) % 12
+      const f = (n: number) =>
+        Math.round(
+          255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))),
+        )
+      return {
+        r: f(0),
+        g: f(8),
+        b: f(4),
+        a: hslMatch[4] === undefined ? 1 : Number(hslMatch[4]),
       }
     }
     return { r: 0, g: 0, b: 0, a: 1 }
   }
 
-  const toRgbString = (rgb: Rgb): string => `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`
+  const toRgbString = (rgb: Rgb): string =>
+    rgb.a < 1
+      ? `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${Number(rgb.a.toFixed(2))})`
+      : `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`
 
   const aStudent = { id: 'some-student', name: 'Frank Larsen' } as UserType
   const aGoal = { id: 'some-goal', title: 'Et mål' } as GoalType
