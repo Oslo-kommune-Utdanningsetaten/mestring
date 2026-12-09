@@ -24,7 +24,6 @@
 
   import ButtonMini from '../ButtonMini.svelte'
   import MasteryValueInput from '../MasteryValueInput.svelte'
-  import TagsSelect from '../inputs/TagsSelect.svelte'
   import Tags from '../Tags.svelte'
 
   const {
