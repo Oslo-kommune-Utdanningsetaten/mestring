@@ -303,6 +303,7 @@
 
   .students-grid .item.student-name {
     background-color: var(--bs-body-bg);
+    padding: 0.3rem 0.6rem;
   }
 
   .sortable {

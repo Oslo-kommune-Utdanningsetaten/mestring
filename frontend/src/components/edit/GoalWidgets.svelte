@@ -198,7 +198,7 @@
             onClick: () => handleDeleteGoal(),
             variant: 'icon-left',
             skin: 'secondary',
-            delayActionFor: 3,
+            delayActionFor: 2,
           }}
         >
           {getTitleForWidget('delete')}
@@ -211,7 +211,7 @@
             classes: 'bordered',
             disabled: disabledWidgets?.includes('delete'),
             onClick: () => handleDeleteGoal(),
-            delayActionFor: 3,
+            delayActionFor: 2,
           }}
         />
       {/if}
