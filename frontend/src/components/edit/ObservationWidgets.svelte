@@ -131,7 +131,7 @@
           title: `Slett ${t('observation', { form: 'sin-indef' })}`,
           classes: 'bordered',
           onClick: () => handleDeleteObservation(observation.id),
-          delayActionFor: 3,
+          delayActionFor: 2,
         }}
       />
     {/key}

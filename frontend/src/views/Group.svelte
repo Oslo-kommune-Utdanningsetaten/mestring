@@ -301,7 +301,10 @@
 
           <div bind:this={goalsListElement} class="list-group mt-3">
             {#if groupGoals.length === 0}
-              Det er visst ikke noen {t('goal', { form: 'plu-indef' })} for denne gruppa
+              Ingen {t('goal', { form: 'plu-indef' })} angitt for denne gruppa.
+              {#if $hasUserAccessToFeature('goal', 'create', { groupId: group.id })}
+                Kanskje du vil lage noen?
+              {/if}
             {:else}
               {#each groupGoals as goal, index (goal.id)}
                 <div class="list-group-item goal-row {goal.isRelevant ? '' : 'hatched-background'}">
