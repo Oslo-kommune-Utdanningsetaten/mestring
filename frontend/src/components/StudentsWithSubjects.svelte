@@ -56,7 +56,15 @@
     masteryBySubjectId: Record<string, MasteryState>
     observationCountBySubjectId: Record<string, number>
   }
-  let dataByStudentId = $state<Record<string, StudentData>>({})
+  let dataByStudentId = $state.raw<Record<string, StudentData>>({})
+
+  // Progress message shown until the first data set is ready
+  let loadingStep = $state<string>('Henter mål')
+  let isDataReady = $state(false)
+
+  // Let the browser paint the current loading step before continuing heavy synchronous work
+  const waitForPaint = () =>
+    new Promise<void>(resolve => requestAnimationFrame(() => setTimeout(resolve)))
 
   // Compute grid template columns
   const gridTemplateColumns = $derived(
@@ -103,18 +111,30 @@
 
   const fetchAllStudentData = async () => {
     const newData: Record<string, StudentData> = {}
+    loadingStep = 'Henter mål'
     const allGoals = await fetchGoals()
+    loadingStep = 'Sammenstiller fag'
+    await waitForPaint()
     const goalsByStudentId: Record<string, GoalType[]> = {}
+
+    // student IDs grouped by their group IDs for faster lookup later
+    const studentIdsByGroupId: Record<string, string[]> = {}
+    students.forEach(student => {
+      student.groupIds.forEach(groupId => {
+        if (!studentIdsByGroupId[groupId]) {
+          studentIdsByGroupId[groupId] = []
+        }
+        studentIdsByGroupId[groupId].push(student.id)
+      })
+    })
+
     allGoals.forEach(goal => {
       const goalObservations: ObservationType[] = goal.observations || []
-
       // A goal applies to a student via group membership (group goals)
       // or directly (individual goals)
       let studentIdsForGoal: string[] = []
       if (goal.groupId) {
-        studentIdsForGoal = students
-          .filter(student => student.groupIds.includes(goal.groupId!))
-          .map(student => student.id)
+        studentIdsForGoal = studentIdsByGroupId[goal.groupId] ?? []
       } else if (goal.studentId) {
         studentIdsForGoal = [goal.studentId]
       }
@@ -129,6 +149,9 @@
         goalsByStudentId[studentId].push(studentGoal)
       })
     })
+
+    loadingStep = 'Beregner mestring for hver elev'
+    await waitForPaint()
 
     // Iterate over all students so every row gets an entry, even without observations
     students.forEach(student => {
@@ -161,7 +184,11 @@
         observationCountBySubjectId,
       }
     })
+
+    loadingStep = 'Tegner tabellen'
+    await waitForPaint()
     dataByStudentId = newData
+    isDataReady = true
   }
 
   const handleHeaderClick = (key: SortKey) => {
@@ -223,14 +250,6 @@
           masterySchema={$dataStore.defaultMasterySchema}
           dataMissingReason={masteryBySubjectId[subject.id].missingReason}
         />
-      {:else}
-        <div class="d-flex align-items-center gap-2 text-secondary small py-2">
-          <span
-            class="spinner-border spinner-border-sm"
-            role="status"
-            aria-label="Henter data"
-          ></span>
-        </div>
       {/if}
     </span>
   {/each}
@@ -238,41 +257,49 @@
 
 <p>Viser {sortedStudents.length} elev{sortedStudents.length === 1 ? '' : 'er'}</p>
 
-<div class="scroll-mirror" bind:this={topScrollElement} onscroll={syncFromTop}>
-  <div style="width: {gridScrollWidth}px; height: 1px;"></div>
-</div>
-<div
-  class="students-grid"
-  bind:this={gridElement}
-  onscroll={syncFromGrid}
-  style="grid-template-columns: {gridTemplateColumns}"
-  aria-label="Elevliste"
->
-  <span class="item header header-row">
-    <button
-      class="column-header-button sortable"
-      onclick={() => handleHeaderClick('name')}
-      title="Sorter etter elevnavn"
-    >
-      Navn{getSortIndicator('name')}
-    </button>
-  </span>
-
-  {#each subjects as subject (subject.id)}
+{#if !isDataReady}
+  <div class="d-flex align-items-center gap-2 text-secondary small py-2">
+    <span class="spinner-border spinner-border-sm" role="status" aria-label={loadingStep}></span>
+    <span>{loadingStep}...</span>
+  </div>
+{:else}
+  <div class="scroll-mirror" bind:this={topScrollElement} onscroll={syncFromTop}>
+    <div style="width: {gridScrollWidth}px; height: 1px;"></div>
+  </div>
+  <div
+    class="students-grid"
+    bind:this={gridElement}
+    onscroll={syncFromGrid}
+    style="grid-template-columns: {gridTemplateColumns}"
+    aria-label="Elevliste"
+  >
     <span class="item header header-row">
       <button
         class="column-header-button sortable"
-        onclick={() => handleHeaderClick(subject.id)}
-        title="Sorter etter antall {t('observation', { form: 'plu-indef' })} i {subject.grepCode}"
+        onclick={() => handleHeaderClick('name')}
+        title="Sorter etter elevnavn"
       >
-        {getSubjectName(subject)}{getSortIndicator(subject.id)}
+        Navn{getSortIndicator('name')}
       </button>
     </span>
-  {/each}
-  {#each sortedStudents as student (student.id)}
-    {@render studentRow(student, dataByStudentId[student.id]?.masteryBySubjectId)}
-  {/each}
-</div>
+
+    {#each subjects as subject (subject.id)}
+      <span class="item header header-row">
+        <button
+          class="column-header-button sortable"
+          onclick={() => handleHeaderClick(subject.id)}
+          title="Sorter etter antall {t('observation', { form: 'plu-indef' })} i {subject.grepCode}"
+        >
+          {getSubjectName(subject)}{getSortIndicator(subject.id)}
+        </button>
+      </span>
+    {/each}
+    {#each sortedStudents as student (student.id)}
+      {@const masteryBySubjectId = dataByStudentId[student.id]?.masteryBySubjectId}
+      {@render studentRow(student, masteryBySubjectId)}
+    {/each}
+  </div>
+{/if}
 
 <style>
   .chart-wrapper {

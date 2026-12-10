@@ -40,7 +40,7 @@
   let sortDirection = $state<'asc' | 'desc'>('asc')
 
   // Data per student per subject: flat map keyed by `studentId:subjectId`
-  let statusesByStudentIdAndSubjectId = $state<Record<string, StatusType[]>>({})
+  let statusesByStudentIdAndSubjectId = $state.raw<Record<string, StatusType[]>>({})
   let studentCountsByLevel = $state<number[]>([])
   let isLoadingStatuses = $state<boolean>(false)
   let isCompleteGroupsDetailsEnabled = $state<boolean>(false)
@@ -129,11 +129,23 @@
 
   const decoratedGroups: DecoratedGroup[] = $derived.by(() => {
     const subjectIds = subjects.map(aSubject => aSubject.id)
+
+    // Students grouped by their group IDs for faster lookup
+    const studentsByGroupId: Record<string, UserType[]> = {}
+    students.forEach(student => {
+      student.groupIds.forEach(groupId => {
+        if (!studentsByGroupId[groupId]) {
+          studentsByGroupId[groupId] = []
+        }
+        studentsByGroupId[groupId].push(student)
+      })
+    })
+
     return $currentUser.allGroups
       .filter((aGroup: GroupType) => aGroup.subjectId && aGroup.type === 'teaching')
       .filter((aGroup: GroupType) => subjectIds.includes(aGroup.subjectId as string))
       .map((aGroup: GroupType) => {
-        const studentsInGroup = students.filter(student => student.groupIds.includes(aGroup.id))
+        const studentsInGroup = studentsByGroupId[aGroup.id] ?? []
         return {
           ...aGroup,
           studentCount: studentsInGroup.length,
@@ -530,8 +542,12 @@
           <UserNameLink user={student} />
         </span>
 
-        {#each filteredSubjects as subject}
-          {@const statuses = statusesByStudentIdAndSubjectId[`${student.id}:${subject.id}`]}
+        <!-- Read the shared status map once per row, so cells don't each depend on it -->
+        {@const statusesBySubjectIndex = filteredSubjects.map(
+          subject => statusesByStudentIdAndSubjectId[`${student.id}:${subject.id}`]
+        )}
+        {#each filteredSubjects as subject, subjectIndex}
+          {@const statuses = statusesBySubjectIndex[subjectIndex]}
           {#if statuses?.length}
             <span class="item">
               {#each statuses as status}
