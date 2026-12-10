@@ -61,7 +61,7 @@
 :root {
   line-height: 1.5;
 
-  color-scheme: light dark;
+  color-scheme: light; /* Add dark to the list when ready to support dark mode */
   color: rgba(255, 255, 255, 0.87);
   background-color: #242424;
 
