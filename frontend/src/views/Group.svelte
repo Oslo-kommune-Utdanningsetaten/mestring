@@ -346,52 +346,52 @@
           </div>
         </section>
       {/if}
+
+      {#if isCurrentUserOnlyStudent && subject}
+        <section>
+          <h3 class="mb-3">Mine {t('goal', { form: 'plu-indef' })}</h3>
+          <div class="card shadow-sm mt-4 list-group">
+            <div class="list-group-item">
+              <StudentSubject student={$dataStore.currentUser} {subject} isTitleEnabled={false} />
+            </div>
+          </div>
+        </section>
+      {/if}
+
+      <!-- Students Section -->
+      <section>
+        <h3 class="mb-3">Elevene i denne gruppa</h3>
+
+        {#if isCurrentUserOnlyStudent}
+          <div class="card shadow-sm mt-4 list-group">
+            <div class="list-group-item">
+              {students.map(student => student.name).join(', ')}
+            </div>
+          </div>
+        {:else if group.type === GROUP_TYPE_BASIS}
+          <StudentsWithSubjects {students} {subjects} groups={[group]} />
+        {:else if group.type === GROUP_TYPE_TEACHING && subject}
+          <StudentsWithGoals
+            {group}
+            {students}
+            goals={groupGoals}
+            goalsWithMasteryByStudentId={goalsWithCalculatedMasteryByStudentId}
+            {subject}
+            {statusesKey}
+            onRefreshRequired={() => fetchGroupData()}
+          />
+        {:else}
+          <div class="alert alert-warning">
+            <div>Hm, denne gruppa har en uventet type</div>
+            <pre>{JSON.stringify(group, null, 2)}</pre>
+          </div>
+        {/if}
+      </section>
     {:else}
       <h3 class="my-5">
         ⚠️ Denne gruppa er deaktivert! Kontakt en admin dersom du mener den burde være aktivert.
       </h3>
     {/if}
-
-    {#if isCurrentUserOnlyStudent && subject}
-      <section>
-        <h3 class="mb-3">Mine {t('goal', { form: 'plu-indef' })}</h3>
-        <div class="card shadow-sm mt-4 list-group">
-          <div class="list-group-item">
-            <StudentSubject student={$dataStore.currentUser} {subject} isTitleEnabled={false} />
-          </div>
-        </div>
-      </section>
-    {/if}
-
-    <!-- Students Section -->
-    <section>
-      <h3 class="mb-3">Elevene i denne gruppa</h3>
-
-      {#if isCurrentUserOnlyStudent}
-        <div class="card shadow-sm mt-4 list-group">
-          <div class="list-group-item">
-            {students.map(student => student.name).join(', ')}
-          </div>
-        </div>
-      {:else if group.type === GROUP_TYPE_BASIS}
-        <StudentsWithSubjects {students} {subjects} groups={[group]} />
-      {:else if group.type === GROUP_TYPE_TEACHING && subject}
-        <StudentsWithGoals
-          {group}
-          {students}
-          goals={groupGoals}
-          goalsWithMasteryByStudentId={goalsWithCalculatedMasteryByStudentId}
-          {subject}
-          {statusesKey}
-          onRefreshRequired={() => fetchGroupData()}
-        />
-      {:else}
-        <div class="alert alert-warning">
-          <div>Hm, denne gruppa har en uventet type</div>
-          <pre>{JSON.stringify(group, null, 2)}</pre>
-        </div>
-      {/if}
-    </section>
   {/if}
 {:else}
   <div class="alert alert-warning">
