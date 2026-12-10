@@ -12,16 +12,13 @@
   import { t } from '../stores/translations'
 
   import Link from './Link.svelte'
-  import Tags from './Tags.svelte'
   import MasteryLevelBadge from './MasteryLevelBadge.svelte'
   import MasteryBarChart from './MasteryBarChart.svelte'
   import ButtonMini from './ButtonMini.svelte'
   import ButtonIcon from './ButtonIcon.svelte'
   import Statuses from '../components/Statuses.svelte'
-  import AuthorInfo from './AuthorInfo.svelte'
   import StudentSubjectChart from './StudentSubjectChart.svelte'
-  import MasteryLevelTitle from './MasteryLevelTitle.svelte'
-  import ObservationVisibilityMarker from './ObservationVisibilityMarker.svelte'
+  import ObservationCard from './ObservationCard.svelte'
   import ObservationWidgets from './edit/ObservationWidgets.svelte'
   import GoalWidgets from './edit/GoalWidgets.svelte'
   import StatusWidgets from './edit/StatusWidgets.svelte'
@@ -264,34 +261,16 @@
     {#if isExpanded}
       <div class="goal-secondary-row pt-3">
         {#if goal.observations?.length}
-          {@const hasTags = goal.observations.some(
-            (obs: ObservationType) => ((obs?.tags || []) as string[]).length > 0
-          )}
-
-          {#each goal?.observations as observation, index}
-            <div class="student-observations-row observation-item mb-3" class:with-tags={hasTags}>
-              <span class="bordered">
-                <ObservationVisibilityMarker {observation} />
-                <AuthorInfo item={observation} />
-              </span>
-              <span class="bordered">
-                <MasteryLevelTitle {observation} masterySchema={getMasterySchmemaForGoal(goal)} />
-              </span>
-              {#if hasTags}
-                <span>
-                  <Tags tags={(observation?.tags || []) as string[]} />
-                </span>
-              {/if}
-              <span class="observation-widgets">
-                <ObservationWidgets
-                  {observation}
-                  {goal}
-                  {student}
-                  {subject}
-                  onRefreshRequired={() => fetchGoals()}
-                  widgets={['update', 'delete', 'view', 'productUrl']}
-                />
-              </span>
+          {#each goal.observations as observation (observation.id)}
+            <div class="card shadow-sm p-3 mb-3">
+              <ObservationCard
+                {observation}
+                {goal}
+                {student}
+                {subject}
+                masterySchema={getMasterySchmemaForGoal(goal)}
+                onRefreshRequired={() => fetchGoals()}
+              />
             </div>
           {/each}
         {:else}
@@ -349,10 +328,6 @@
     height: 20rem;
   }
 
-  div.observation-item > span {
-    padding-left: 0.1rem;
-  }
-
   h3 {
     font-size: 1.5rem;
   }
@@ -393,24 +368,5 @@
   .goal-secondary-row {
     margin-top: 10px;
     margin-left: 6px;
-  }
-
-  .student-observations-row {
-    display: grid;
-    grid-template-columns: 6fr 2fr 4fr;
-    column-gap: 5px;
-    align-items: center;
-    margin-left: 0.25rem;
-    padding-left: 1rem;
-    border-left: 3px solid var(--bs-gray);
-  }
-
-  .observation-widgets {
-    display: flex;
-    justify-content: flex-end;
-  }
-
-  .student-observations-row.with-tags {
-    grid-template-columns: 6fr 2fr 6fr 4fr;
   }
 </style>
