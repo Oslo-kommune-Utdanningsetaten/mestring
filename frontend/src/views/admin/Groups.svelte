@@ -154,6 +154,7 @@
       : groups
   )
 
+  const enabledGroups = $derived(filteredGroups.filter(g => g.isEnabled))
   const disabledGroups = $derived(filteredGroups.filter(g => !g.isEnabled))
 
   let headerText = $derived.by(() => {
@@ -269,6 +270,24 @@
         )
       )
       addAlert({ message: 'Enabled ' + disabledGroups.length + ' groups', type: 'success' })
+    } catch (error) {
+      console.error('Error toggling group enabled status:', error)
+    } finally {
+      fetchGroups()
+    }
+  }
+
+  const handleDisableAllGroups = async () => {
+    try {
+      await Promise.all(
+        enabledGroups.map(group =>
+          groupsUpdate({
+            path: { id: group.id },
+            body: { ...group, isEnabled: false } as GroupType,
+          })
+        )
+      )
+      addAlert({ message: 'Disabled ' + enabledGroups.length + ' groups', type: 'success' })
     } catch (error) {
       console.error('Error toggling group enabled status:', error)
     } finally {
@@ -425,21 +444,34 @@
           <span>Enabled</span>
           <span>JSON</span>
         </div>
-        {#if disabledGroups.length > 0}
+        {#if filteredGroups.length > 0}
           <div class="group-grid-row">
             <span></span>
             <span></span>
             <span></span>
             <span>
-              <ButtonMini
-                options={{
-                  title: 'Enable[' + disabledGroups.length + ']',
-                  iconName: 'active-person',
-                  skin: 'secondary',
-                  variant: 'icon-left',
-                  onClick: () => handleEnableAllGroups(),
-                }}
-              />
+              {#if disabledGroups.length > 0}
+                <ButtonMini
+                  options={{
+                    title: 'Enable[' + disabledGroups.length + ']',
+                    iconName: 'check-circle',
+                    skin: 'secondary',
+                    variant: 'icon-left',
+                    onClick: () => handleEnableAllGroups(),
+                  }}
+                />
+              {/if}
+              {#if enabledGroups.length > 0}
+                <ButtonMini
+                  options={{
+                    title: 'Disable[' + enabledGroups.length + ']',
+                    iconName: 'cross-circle',
+                    skin: 'secondary',
+                    variant: 'icon-left',
+                    onClick: () => handleDisableAllGroups(),
+                  }}
+                />
+              {/if}
             </span>
             <span></span>
           </div>
