@@ -59,7 +59,7 @@
   let dataByStudentId = $state.raw<Record<string, StudentData>>({})
 
   // Progress message shown until the first data set is ready
-  let loadingStep = $state<string>('Henter mål')
+  let loadingStep = $state<string>()
   let isDataReady = $state(false)
 
   // Let the browser paint the current loading step before continuing heavy synchronous work
@@ -111,7 +111,7 @@
 
   const fetchAllStudentData = async () => {
     const newData: Record<string, StudentData> = {}
-    loadingStep = 'Henter mål'
+    loadingStep = 'Henter ' + t('goal', { form: 'sin-indef' })
     const allGoals = await fetchGoals()
     loadingStep = 'Sammenstiller fag'
     await waitForPaint()
