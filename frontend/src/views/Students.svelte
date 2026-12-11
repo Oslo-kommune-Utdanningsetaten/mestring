@@ -8,11 +8,7 @@
 
   import type { GroupType, UserType, SubjectType } from '../generated/types.gen'
   import { subjectsList, usersList } from '../generated/sdk.gen'
-  import {
-    USER_ROLES,
-    SUBJECTS_ALLOWED_CUSTOM,
-    STATUS_CATEGORY_TITLE_BY_NAME,
-  } from '../utils/constants'
+  import { USER_ROLES, SUBJECTS_ALLOWED_CUSTOM } from '../utils/constants'
   import { dataStore } from '../stores/data'
   import { urlStringFrom, getGroupLabel } from '../utils/functions'
   import { preferredSchoolYear } from '../stores/localStorageFunctions'
@@ -58,8 +54,8 @@
     const statusCategories: Record<string, any>[] = $dataStore.statusCategories
       .filter(cat => cat.isEnabled)
       .map(statusCategory => ({
-        value: statusCategory.name,
-        label: STATUS_CATEGORY_TITLE_BY_NAME[statusCategory.name],
+        value: statusCategory.id,
+        label: statusCategory.title,
       }))
     return statusCategories.concat([{ value: 'mastery', label: 'Mestring i fag' }])
   })
@@ -310,7 +306,7 @@
     <StudentsWithStatuses
       students={filteredStudents}
       {subjects}
-      categoryName={selectedFocus}
+      statusCategoryId={selectedFocus}
       groups={selectedGroups ?? []}
     />
   {:else}

@@ -15,7 +15,6 @@
   import { addAlert } from '../stores/alerts'
   import { trackEvent } from '../stores/analytics'
   import { generateStatusTitle, getGroupLabel } from '../utils/functions'
-  import { STATUS_CATEGORY_TITLE_BY_NAME } from '../utils/constants'
   import { t } from '../stores/translations'
 
   import MasteryValueInput from '../components/MasteryValueInput.svelte'
@@ -25,10 +24,10 @@
 
   let {
     groupId,
-    statusCategoryName,
+    statusCategoryId,
   }: {
     groupId: string
-    statusCategoryName: string
+    statusCategoryId: string
   } = $props()
 
   type RowType = {
@@ -53,7 +52,7 @@
   )
 
   let statusCategory = $derived<StatusCategoryType | undefined>(
-    $dataStore.statusCategories.find(sc => sc.name === statusCategoryName) || undefined
+    $dataStore.statusCategories.find(sc => sc.id === statusCategoryId) || undefined
   )
 
   const getDateRange = () => {
@@ -96,7 +95,7 @@
           groups: groupId,
           subject: subject.id,
           school: schoolId,
-          categoryName: statusCategoryName,
+          category: statusCategoryId,
           ...getPreferredCreatedParams(),
         },
       })
@@ -144,7 +143,7 @@
         students: studentId,
         subject: subject.id,
         school: $dataStore.currentSchool?.id,
-        categoryName: statusCategoryName,
+        category: statusCategory?.id,
         ...getPreferredCreatedParams(),
       },
     })
@@ -198,7 +197,7 @@
 
 {#if group && statusCategory && subject}
   <h2 class="my-4">
-    {STATUS_CATEGORY_TITLE_BY_NAME[statusCategory.name]} for <Link to="/groups/{group?.id}">
+    {statusCategory.title} for <Link to="/groups/{group?.id}">
       {getGroupLabel(group, {
         isGroupNameEnabled: true,
         isGroupTypeNameEnabled: false,
@@ -274,7 +273,9 @@
                   >
                     <MasteryValueInput
                       {masterySchema}
-                      bind:value={status.masteryValue}
+                      bind:value={
+                        () => status.masteryValue as number, v => (status.masteryValue = v)
+                      }
                       isInputEnabled={isAdminEditEnabled ||
                         getCurrentSchoolYear() === $preferredSchoolYear}
                     />

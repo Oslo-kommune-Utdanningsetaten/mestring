@@ -19,12 +19,7 @@
     statusList,
   } from '../generated/sdk.gen'
 
-  import {
-    GROUP_TYPE_BASIS,
-    GROUP_TYPE_TEACHING,
-    USER_ROLES,
-    STATUS_CATEGORY_TITLE_BY_NAME,
-  } from '../utils/constants'
+  import { GROUP_TYPE_BASIS, GROUP_TYPE_TEACHING, USER_ROLES } from '../utils/constants'
   import { dataStore } from '../stores/data'
   import {
     getGroupLabel,
@@ -270,15 +265,16 @@
           <h3 class="mb-2">Det er tid for...</h3>
           {#each availableStatusCategories as category}
             <p class="my-1">
-              <Link to="/groups/{group.id}/statuses/{category.name}">
-                {STATUS_CATEGORY_TITLE_BY_NAME[category.name]}!
+              <Link to="/groups/{group.id}/statuses/{category.id}">
+                {category.title}!
               </Link>
               {#if statusesByCategoryID[category.id]?.length === students.length}
-                Men det er helt chill for du er ferdig💪
+                Men det er helt chill for du har gjort alle
               {:else}
                 Du har unnagjort
               {/if}
               <mark>{statusesByCategoryID[category.id]?.length || 0} av {students.length}</mark>
+              .
             </p>
           {/each}
         </div>

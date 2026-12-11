@@ -3,9 +3,10 @@
   import { statusCategoriesUpdate, statusCategoriesCreate } from '../../generated/sdk.gen'
   import type { StatusCategoryType, StatusCategoryCreateType } from '../../generated/types.gen'
 
-  import { STATUS_CATEGORY_TITLE_BY_NAME, NONE_FIELD_VALUE } from '../../utils/constants'
+  import { STATUS_CATEGORY_OPTIONS, NONE_FIELD_VALUE } from '../../utils/constants'
   import { localStorage } from '../../stores/localStorage'
   import { dataStore } from '../../stores/data'
+  import { t } from '../../stores/translations'
 
   import ButtonMini from '../ButtonMini.svelte'
 
@@ -24,6 +25,16 @@
   })
 
   let validationErrors = $state<{ openFrom?: string; openTo?: string }>({})
+
+  // Radio options for status category selection
+  const statusCategoryOptions = [
+    { value: STATUS_CATEGORY_OPTIONS.MIDYEAR, label: 'Halvtårs' },
+    { value: STATUS_CATEGORY_OPTIONS.ENDYEAR, label: 'Standpunkt' },
+    {
+      value: STATUS_CATEGORY_OPTIONS.AT_RISK,
+      label: t('atRiskMonitoring', { form: 'sin-indef', capitalize: true }),
+    },
+  ] as const
 
   let masterySchemas = $derived($dataStore.masterySchemas.filter(schema => schema.isEnabled))
   let selectedMasterySchemaId = $derived(
@@ -79,13 +90,25 @@
 <div class="p-4 status-category-edit">
   <h3 class="pb-4">{localStatusCategory.id ? 'Redigerer statuskategori' : 'Ny statuskategori'}</h3>
 
+  <!-- Title -->
+  <div class="form-group mb-4">
+    <label for="nameSelect" class="mb-1 field-label">Tittel</label>
+    <input
+      id="masterySchemaTitle"
+      type="text"
+      class="form-control rounded-0 border-2 border-primary"
+      bind:value={localStatusCategory.title}
+      placeholder="Midtveisrapportering, høst"
+    />
+  </div>
+
   <!-- Name -->
   <div class="form-group mb-4">
     <label for="nameSelect" class="mb-1 field-label">Navn</label>
     <select class="pkt-input" id="nameSelect" bind:value={localStatusCategory.name}>
-      {#each Object.keys(STATUS_CATEGORY_TITLE_BY_NAME) as key}
-        <option value={key} selected={key === localStatusCategory.name}>
-          {STATUS_CATEGORY_TITLE_BY_NAME[key]} [{key}]
+      {#each statusCategoryOptions as option}
+        <option value={option.value} selected={option.value === localStatusCategory.name}>
+          {option.label}
         </option>
       {/each}
     </select>

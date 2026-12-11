@@ -82,11 +82,10 @@ export enum SUBJECT_OWNERSHIP_OPTIONS {
   ONLY_SCHOOL_OWNED = 'only-school-owned',
 }
 
-export const STATUS_CATEGORY_TITLE_BY_NAME: Record<string, string> = {
-  midyear: 'Halvtår',
-  endyear: 'Standpunkt',
-  'risk-autumn': 'Midtveisrapportering, høst',
-  'risk-spring': 'Midtveisrapportering, vår',
+export enum STATUS_CATEGORY_OPTIONS {
+  MIDYEAR = 'midyear',
+  ENDYEAR = 'endyear',
+  AT_RISK = 'at-risk',
 }
 
 export enum VALUE_INPUT_VARIANT {

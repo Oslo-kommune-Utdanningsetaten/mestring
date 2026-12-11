@@ -89,7 +89,7 @@ export const ROUTES = [
     ],
   },
   {
-    path: '/groups/:groupId/statuses/:statusCategoryName',
+    path: '/groups/:groupId/statuses/:statusCategoryId',
     component: StatusesEdit,
     isPublic: false,
     accessibleBy: [

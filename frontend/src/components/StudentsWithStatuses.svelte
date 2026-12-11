@@ -7,6 +7,7 @@
   import { getSubjectName } from '../utils/functions'
   import { getPreferredCreatedParams } from '../stores/localStorageFunctions'
   import { useMasteryCalculations, getMasteryTitleByValue } from '../utils/masteryHelpers'
+  import { STATUS_CATEGORY_OPTIONS } from '../utils/constants'
   import { t } from '../stores/translations'
 
   import MasterySchemaLevel from './MasterySchemaLevel.svelte'
@@ -17,12 +18,12 @@
   let {
     students,
     subjects,
-    categoryName,
+    statusCategoryId,
     groups = [],
   }: {
     students: UserType[]
     subjects: SubjectType[]
-    categoryName: string
+    statusCategoryId: string
     groups: GroupType[]
   } = $props()
 
@@ -72,9 +73,9 @@
     ['minmax(12rem, 1.2fr)', ...filteredSubjects.map(() => 'minmax(8rem, 1fr)')].join(' ')
   )
 
-  const category = $derived($dataStore.statusCategories.find(cat => cat.name === categoryName))
+  const category = $derived($dataStore.statusCategories.find(cat => cat.id === statusCategoryId))
 
-  const isCategoryOfRiskType = $derived(category?.name.startsWith('risk-'))
+  const isCategoryOfRiskType = $derived(category?.name === STATUS_CATEGORY_OPTIONS.AT_RISK)
 
   const masterySchema = $derived(
     $dataStore.masterySchemas.find(schema => schema.id === category?.masterySchemaId)
@@ -190,7 +191,7 @@
     let query: Record<string, any> & { school: string } = {
       groups: groups ? groups.map(g => g.id).join(',') : undefined,
       school: $dataStore.currentSchool?.id as string,
-      categoryName: categoryName,
+      category: statusCategoryId,
     }
 
     if (category.openFrom && category.openTo) {
@@ -340,7 +341,10 @@
 
 {#if isLoadingStatuses}
   <div class="d-flex align-items-center gap-2 text-secondary small py-2">
-    <span class="spinner-border spinner-border-sm" role="status" aria-label="Henter statuser"
+    <span
+      class="spinner-border spinner-border-sm"
+      role="status"
+      aria-label="Henter statuser"
     ></span>
     <span>Henter statuser...</span>
   </div>

@@ -308,6 +308,7 @@ export type PatchedStatusCategoryType = {
     readonly updatedAt?: string;
     readonly maintainedAt?: string | null;
     deletedAt?: string | null;
+    title?: string | null;
     name?: string;
     isSubjectSpecific?: boolean;
     isEnabled?: boolean;
@@ -471,6 +472,7 @@ export type StatusCategoryType = {
     readonly updatedAt: string;
     readonly maintainedAt: string | null;
     deletedAt?: string | null;
+    title?: string | null;
     name: string;
     isSubjectSpecific?: boolean;
     isEnabled?: boolean;
@@ -774,6 +776,7 @@ export type PatchedStatusCreateType = {
 
 export type PatchedStatusCategoryCreateType = {
     deletedAt?: string | null;
+    title?: string | null;
     name?: string;
     isSubjectSpecific?: boolean;
     isEnabled?: boolean;
@@ -875,6 +878,7 @@ export type StatusCreateType = {
 
 export type StatusCategoryCreateType = {
     deletedAt?: string | null;
+    title?: string | null;
     name: string;
     isSubjectSpecific?: boolean;
     isEnabled?: boolean;
@@ -2100,6 +2104,10 @@ export type StatusListData = {
     body?: never;
     path?: never;
     query: {
+        /**
+         * Filter statuses by status_category.id.
+         */
+        category?: string;
         /**
          * Filter statuses by status_category.name.
          */

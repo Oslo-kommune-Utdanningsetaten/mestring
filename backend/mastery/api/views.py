@@ -1208,6 +1208,13 @@ class DataMaintenanceTaskViewSet(FingerprintViewSetMixin, AccessViewSetMixin, vi
                 location=OpenApiParameter.QUERY
             ),
             OpenApiParameter(
+                name='category',
+                description='Filter statuses by status_category.id.',
+                required=False,
+                type={'type': 'string'},
+                location=OpenApiParameter.QUERY
+            ),
+            OpenApiParameter(
                 name='category_name',
                 description='Filter statuses by status_category.name.',
                 required=False,
@@ -1235,6 +1242,7 @@ class StatusViewSet(FingerprintViewSetMixin, AccessViewSetMixin, viewsets.ModelV
             groups_param, _ = get_request_param(self.request.query_params, 'groups')
             editor_param, _ = get_request_param(self.request.query_params, 'editor')
             category_name_param, _ = get_request_param(self.request.query_params, 'category_name')
+            category_param, _ = get_request_param(self.request.query_params, 'category')
 
             if not school_param:
                 raise ValidationError({'error': 'missing-parameter',
@@ -1265,6 +1273,9 @@ class StatusViewSet(FingerprintViewSetMixin, AccessViewSetMixin, viewsets.ModelV
 
             if category_name_param:
                 qs = qs.filter(category__name=category_name_param)
+
+            if category_param:
+                qs = qs.filter(category_id=category_param)
 
         # non-list actions (retrieve, create, update, destroy) do not require parameters
         return qs

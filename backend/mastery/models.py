@@ -425,8 +425,8 @@ class StatusCategory(BaseModel):
     """
     A StatusCategory represents a category for a Status, e.g. 'halvtår', 'standpunt' etc. Let schools configure how they want to use Status.
     """
-    name = models.CharField(
-        max_length=200, null=False)  # e.g. 'midyear', 'endyear', 'risk-1', 'risk-2' then use a lookup table in the frontend to display a title
+    title = models.CharField(max_length=200, null=True)
+    name = models.CharField(max_length=200, null=False)  # e.g. 'midyear', 'endyear', 'at-risk'
     school = models.ForeignKey(School, on_delete=models.CASCADE, null=False, related_name='status_categories')
     mastery_schema = models.ForeignKey(
         MasterySchema, on_delete=models.CASCADE, null=False, related_name='status_categories')

@@ -5,7 +5,6 @@ import type { GoalDecorated } from '../types/models'
 
 import { inferMastery, aggregateMasterys, generateStatusTitle } from '../utils/functions'
 import { getAllSchoolYears, inferCreatedParams } from '../utils/schoolYear'
-import { STATUS_CATEGORY_TITLE_BY_NAME } from '../utils/constants'
 
 // Minimal observation factory
 const createObservation = (

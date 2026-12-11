@@ -20,10 +20,7 @@
     generateStatusTitle,
     getDateSpanForStatusCategory,
   } from '../../utils/functions'
-  import {
-    STATUS_CATEGORY_TITLE_BY_NAME,
-    MISSING_REASON_NO_OBSERVATIONS,
-  } from '../../utils/constants'
+  import { MISSING_REASON_NO_OBSERVATIONS } from '../../utils/constants'
   import { localStorage } from '../../stores/localStorage'
   import { addAlert } from '../../stores/alerts'
   import { trackEvent } from '../../stores/analytics'
@@ -258,7 +255,7 @@
   <div class="p-4 pb-3 border-bottom border-3 border-primary">
     <h2 class="fs-5 fw-semibold mb-0">
       {#if currentStatusCategory}
-        {STATUS_CATEGORY_TITLE_BY_NAME[currentStatusCategory.name]}
+        {currentStatusCategory.title} [{currentStatusCategory.name}]
       {:else}
         {localStatus.id ? 'Redigerer' : 'Ny'} status
       {/if}
@@ -354,7 +351,7 @@
                   value={statusCategory.id}
                   selected={statusCategory.id === localStatus.categoryId}
                 >
-                  {STATUS_CATEGORY_TITLE_BY_NAME[statusCategory.name]}
+                  {statusCategory.title} [{statusCategory.name}]
                 </option>
               {/each}
             </select>
