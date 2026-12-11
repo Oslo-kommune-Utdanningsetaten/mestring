@@ -123,7 +123,7 @@
             <div class="card-body status-card">
               <div class="status-info">
                 <h3 class="card-title mb-2">
-                  {statusCategory.title} [{statusCategory.name}]
+                  {statusCategory.title}
                 </h3>
                 <dl class="status-meta mb-0">
                   <dt>Åpen for rapportering?</dt>
