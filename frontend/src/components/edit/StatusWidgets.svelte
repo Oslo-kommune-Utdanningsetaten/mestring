@@ -36,6 +36,8 @@
   let statusWip = $state<StatusType | {} | null>(null)
   let isStatusEditorOpen = $state<boolean>(false)
 
+  type PartialStatusType = Partial<StatusType> & { masteryValue: number }
+
   const { startAt } = calculateSchoolYearMilestones()
   const today = new Date()
   const sixtyDaysAgo = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000)
@@ -65,6 +67,7 @@
   }
 
   const handleCreateStatus = async () => {
+    if (!student?.id) return
     // open the status editor with prefilled values
     statusWip = {
       subjectId: subject?.id,
@@ -125,7 +128,7 @@
   {/if}
 
   <!-- Create status widget -->
-  {#if widgets.includes('create') && $hasUserAccessToFeature( 'status', 'create', { subjectId: subject.id, studentGroupIds: student.groupIds } )}
+  {#if widgets.includes('create') && $hasUserAccessToFeature( 'status', 'create', { subjectId: subject?.id, studentGroupIds: student?.groupIds } )}
     <ButtonIcon
       options={{
         iconName: 'achievement',
@@ -138,7 +141,7 @@
   {/if}
 
   <!-- Update status widget -->
-  {#if widgets.includes('update') && $hasUserAccessToFeature( 'status', 'update', { subjectId: subject?.id, studentGroupIds: student.groupIds } )}
+  {#if widgets.includes('update') && $hasUserAccessToFeature( 'status', 'update', { subjectId: subject?.id, studentGroupIds: student?.groupIds } )}
     {#if buttonSize === 'large'}
       <ButtonMini
         options={{
@@ -167,7 +170,7 @@
   {/if}
 
   <!-- Delete status widget -->
-  {#if widgets.includes('delete') && $hasUserAccessToFeature( 'status', 'delete', { subjectId: subject?.id, studentGroupIds: student.groupIds } )}
+  {#if widgets.includes('delete') && $hasUserAccessToFeature( 'status', 'delete', { subjectId: subject?.id, studentGroupIds: student?.groupIds } )}
     {#key status?.id}
       {#if buttonSize === 'large'}
         <ButtonMini
@@ -211,7 +214,7 @@
 >
   {#if statusWip}
     <StatusEdit
-      status={statusWip}
+      status={statusWip as PartialStatusType}
       onDone={() => {
         statusWip = null
         isStatusEditorOpen = false
