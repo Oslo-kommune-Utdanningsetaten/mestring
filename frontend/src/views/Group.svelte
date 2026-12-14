@@ -269,12 +269,11 @@
                 {category.title}!
               </Link>
               {#if statusesByCategoryID[category.id]?.length === students.length}
-                Men det er helt chill for du har gjort alle
+                Det er null stress for du har gjort alle
               {:else}
                 Du har unnagjort
               {/if}
               <mark>{statusesByCategoryID[category.id]?.length || 0} av {students.length}</mark>
-              .
             </p>
           {/each}
         </div>

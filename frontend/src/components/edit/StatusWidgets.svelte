@@ -15,15 +15,23 @@
   import ButtonIcon from '../ButtonIcon.svelte'
   import ButtonMini from '../ButtonMini.svelte'
 
-  const { status, student, subject, onRefreshRequired, widgets, disabledWidgets, buttonSize } : {
-      status?: StatusType
-      student?: UserType
-      subject?: SubjectType
-      onRefreshRequired: Function
-      widgets: Array<'create' | 'update' | 'delete' | 'view'>
-      disabledWidgets?: Array<'create' | 'update' | 'delete' | 'view'>
-      buttonSize?: 'small' | 'large'
-    } = $props()
+  const {
+    status,
+    student,
+    subject,
+    onRefreshRequired,
+    widgets,
+    disabledWidgets,
+    buttonSize,
+  }: {
+    status?: StatusType
+    student?: UserType
+    subject?: SubjectType
+    onRefreshRequired: Function
+    widgets: Array<'create' | 'update' | 'delete' | 'view'>
+    disabledWidgets?: Array<'create' | 'update' | 'delete' | 'view'>
+    buttonSize?: 'small' | 'large'
+  } = $props()
 
   let statusWip = $state<StatusType | {} | null>(null)
   let isStatusEditorOpen = $state<boolean>(false)
@@ -75,6 +83,7 @@
   }
 
   const handleDeleteStatus = async () => {
+    if (!status?.id) return
     try {
       await statusDestroy({ path: { id: status.id } })
       addAlert({
@@ -82,7 +91,7 @@
         message: 'Slettet ' + t('status', { form: 'sin-indef' }),
       })
       trackEvent('Status', 'Delete')
-      if (location.pathname.includes('/statuses/risk')) {
+      if (location.pathname.includes('/statuses/')) {
         onRefreshRequired()
       } else {
         // If not on the /statuses/risk page, navigate back

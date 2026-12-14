@@ -116,7 +116,7 @@
 
   <!-- Periode -->
   <div class="form-group mb-4">
-    <span class="field-label">Periode statuskategorien er åpen for bruk</span>
+    <span class="field-label">Åpen for bruk i periode</span>
     <div class="d-flex align-items-end gap-2 flex-wrap">
       <!-- Periode fra -->
       <div class="flex-fill" style="min-width: 140px">
