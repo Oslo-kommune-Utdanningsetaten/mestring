@@ -4,6 +4,11 @@
   import type { UserRoleType, UserDecorated } from '../types/models'
   import { dataStore, currentUser } from '../stores/data'
   import { localStorage } from '../stores/localStorage'
+  import {
+    myFavoriteSubjectIds,
+    staleObservationDays,
+    DEFAULT_STALE_OBSERVATION_DAYS,
+  } from '../stores/localStorageFunctions'
   import { t } from '../stores/translations'
   import { USER_ROLES } from '../utils/constants'
   import { fetchUserData } from '../utils/functions'
@@ -86,6 +91,26 @@
     ].filter(Boolean) as UserRoleType[]
   }
 
+  // Subjects the user follows day to day: the teacher's own subjects, or all subjects when there are none
+  const selectableSubjects = $derived.by(() => {
+    const ownSubjectIds = new Set(
+      (teacherGroups as GroupType[]).map(g => g.subjectId).filter(Boolean) as string[]
+    )
+    const all = $dataStore.subjects || []
+    const own = all.filter(s => ownSubjectIds.has(s.id))
+    return own.length > 0 ? own : all
+  })
+
+  const handleToggleFavoriteSubject = (subjectId: string) => {
+    const current = myFavoriteSubjectIds.get() || []
+    myFavoriteSubjectIds.set(
+      current.includes(subjectId) ? current.filter(id => id !== subjectId) : [...current, subjectId]
+    )
+  }
+
+  const handleStaleDaysChange = (event: Event) =>
+    staleObservationDays.set(Number((event.target as HTMLSelectElement).value))
+
   const handleToggleMasteryBarChart = () =>
     isMasteryBarChartVisible.set(!isMasteryBarChartVisible.get())
 
@@ -146,6 +171,43 @@
           <h3>Innstillinger</h3>
         </div>
         <div class="card-body">
+          {#if $currentUser?.isTeacher}
+            <div class="mb-4">
+              <strong>Mine fag</strong>
+              <div class="text-muted small mb-2">
+                Fagene du følger til daglig. De vises under «Lenge siden {t('observation', {
+                  form: 'sin-indef',
+                })}» på forsiden og på elevsiden. Valget lagres i nettleseren.
+              </div>
+              {#each selectableSubjects as subject (subject.id)}
+                <pkt-checkbox
+                  label={subject.displayName || subject.shortName}
+                  labelPosition="right"
+                  isSwitch="true"
+                  aria-checked={($myFavoriteSubjectIds || []).includes(subject.id)}
+                  checked={($myFavoriteSubjectIds || []).includes(subject.id)}
+                  onchange={() => handleToggleFavoriteSubject(subject.id)}
+                ></pkt-checkbox>
+              {/each}
+            </div>
+
+            <div class="mb-4">
+              <label for="stale-days" class="form-label">
+                <strong>Marker elever uten {t('observation', { form: 'sin-indef' })} etter</strong>
+              </label>
+              <select
+                id="stale-days"
+                class="form-select w-auto rounded-0 border-2 border-primary"
+                value={$staleObservationDays || DEFAULT_STALE_OBSERVATION_DAYS}
+                onchange={handleStaleDaysChange}
+              >
+                {#each [7, 14, 21, 30] as days}
+                  <option value={days}>{days} dager</option>
+                {/each}
+              </select>
+            </div>
+          {/if}
+
           <div class="mb-4">
             <strong>Mini stolpediagram</strong>
             <pkt-checkbox

@@ -12,9 +12,22 @@
   import { MISSING_REASON_NO_OBSERVATIONS } from '../utils/constants'
   import { localStorage } from '../stores/localStorage'
   import { t } from '../stores/translations'
+  import {
+    staleObservationDays,
+    DEFAULT_STALE_OBSERVATION_DAYS,
+  } from '../stores/localStorageFunctions'
+  import {
+    lastObservedAt,
+    daysSince,
+    staleSkin,
+    staleSortValue,
+    daysSinceLabel,
+  } from '../utils/lastObserved'
 
+  import '@oslokommune/punkt-elements/dist/pkt-tag.js'
   import MasteryLevelBadge from './MasteryLevelBadge.svelte'
   import MasteryBarChart from './MasteryBarChart.svelte'
+  import MasteryDistributionBar from './MasteryDistributionBar.svelte'
   import Statuses from './Statuses.svelte'
   import UserNameLink from './UserNameLink.svelte'
   import StudentSubjectChart from './StudentSubjectChart.svelte'
@@ -78,6 +91,19 @@
     return counts
   })
 
+  // Days since the latest observation in this subject, per student (null = never observed)
+  const staleLimitDays = $derived($staleObservationDays || DEFAULT_STALE_OBSERVATION_DAYS)
+  const daysSinceLastObservationByStudentId = $derived.by(() => {
+    const result: Record<string, number | null> = {}
+    students.forEach(student => {
+      const observations = (goalsWithMasteryByStudentId[student.id] || []).flatMap(
+        goal => goal.observations || []
+      )
+      result[student.id] = daysSince(lastObservedAt(observations))
+    })
+    return result
+  })
+
   // Sorted students list
   let sortedStudents = $derived.by(() => {
     const sorted = [...students]
@@ -85,6 +111,10 @@
       let comparison: number
       if (sortBy === 'name') {
         comparison = a.name.localeCompare(b.name, 'no')
+      } else if (sortBy === 'lastObserved') {
+        comparison =
+          staleSortValue(daysSinceLastObservationByStudentId[a.id] ?? null) -
+          staleSortValue(daysSinceLastObservationByStudentId[b.id] ?? null)
       } else {
         // sortBy contains a goalId when not sorting by name
         const goalId = sortBy
@@ -104,7 +134,7 @@
     } else {
       // New sort key
       sortBy = key
-      sortDirection = key === 'name' ? 'asc' : 'desc' // Default: name asc, observations desc
+      sortDirection = key === 'name' ? 'asc' : 'desc' // Default: name asc, observations desc, longest since last observation first
     }
   }
 
@@ -131,6 +161,12 @@
     const studentGoals = goalsWithMasteryByStudentId[studentId] || []
     return studentGoals.find(goal => goal.id === goalId) || null
   }
+
+  // Latest mastery value per student for a goal, used for the distribution bar in the column header
+  const getMasteryValuesForGoal = (goalId: string): number[] =>
+    students
+      .map(student => getDecoratedGoalFor(student.id, goalId)?.masteryData?.mastery)
+      .filter((value): value is number => typeof value === 'number')
 
   const getObservationValues = (goal: GoalDecorated | null): number[] => {
     if (!goal?.observations) return []
@@ -170,23 +206,39 @@
     >
       Elev{getSortIndicator('name')}
     </button>
+    <button
+      class="column-header-button sortable ms-3"
+      onclick={() => handleHeaderClick('lastObserved')}
+      title="Sorter etter hvor lenge siden eleven sist ble observert i dette faget"
+    >
+      Sist observert{getSortIndicator('lastObserved')}
+    </button>
   </span>
   {#if $isSubjectPolarChartVisible}
     <span class="item header header-row">Oversikt</span>
   {/if}
   {#each goals as goal (goal.id)}
     <span class="item header header-row">
-      <button
-        onclick={() => handleHeaderClick(goal.id)}
-        class="column-header-button sortable {goal.isRelevant
-          ? ''
-          : 'hatched-background text-muted'}"
-        title="Sorter etter antall {t('observation', { form: 'plu-indef' })} for dette {t('goal', {
-          form: 'sin-def',
-        })}"
-      >
-        {goal.title || goal.sortOrder}{getSortIndicator(goal.id)}
-      </button>
+      <div class="d-flex flex-column gap-1 w-100">
+        <button
+          onclick={() => handleHeaderClick(goal.id)}
+          class="column-header-button sortable {goal.isRelevant
+            ? ''
+            : 'hatched-background text-muted'}"
+          title="Sorter etter antall {t('observation', { form: 'plu-indef' })} for dette {t(
+            'goal',
+            {
+              form: 'sin-def',
+            }
+          )}"
+        >
+          {goal.title || goal.sortOrder}{getSortIndicator(goal.id)}
+        </button>
+        <MasteryDistributionBar
+          values={getMasteryValuesForGoal(goal.id)}
+          masterySchema={getMasterySchemaForGoal(goal)}
+        />
+      </div>
     </span>
   {/each}
   {#if $dataStore.currentSchool.isStatusEnabled && subject}
@@ -194,8 +246,17 @@
   {/if}
 
   {#each sortedStudents as student (student.id)}
+    {@const daysSinceLast = daysSinceLastObservationByStudentId[student.id] ?? null}
     <span class="item student-name">
-      <UserNameLink user={student} />
+      <span class="d-flex flex-column align-items-start gap-1">
+        <UserNameLink user={student} />
+        <pkt-tag
+          skin={staleSkin(daysSinceLast, staleLimitDays)}
+          title="Sist observert i dette faget"
+        >
+          {daysSinceLabel(daysSinceLast)}
+        </pkt-tag>
+      </span>
     </span>
     {#if $isSubjectPolarChartVisible && student && subject}
       <span class="item centered p-1">

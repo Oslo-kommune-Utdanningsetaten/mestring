@@ -4,6 +4,7 @@
   import { login } from '../stores/auth'
   import GroupsCompact from '../components/GroupsCompact.svelte'
   import ObservationsLatest from '../components/ObservationsLatest.svelte'
+  import ObservationsStale from '../components/ObservationsStale.svelte'
   import ButtonMini from '../components/ButtonMini.svelte'
   import StudentSubjects from '../components/StudentSubjects.svelte'
 
@@ -12,6 +13,7 @@
 </script>
 
 {#if $currentUser}
+  <ObservationsStale />
   <GroupsCompact />
   {#if $currentUser.isStudent && !$currentUser.isTeacher}
     <StudentSubjects student={$currentUser} />
