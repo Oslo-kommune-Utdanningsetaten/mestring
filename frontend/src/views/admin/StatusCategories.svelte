@@ -13,6 +13,7 @@
   import ButtonMini from '../../components/ButtonMini.svelte'
   import Offcanvas from '../../components/Offcanvas.svelte'
   import StatusCategoryEdit from '../../components/edit/StatusCategoryEdit.svelte'
+  import Link from '../../components/Link.svelte'
 
   let statusCategoryWip = $state<Partial<StatusCategoryType> | null>(null)
   let isEditorOpen = $state<boolean>(false)
@@ -105,10 +106,18 @@
         variant: 'label-only',
         classes: '',
         onClick: () => handleNewStatusCategory(),
+        disabled: !school || !masterySchemas.length,
       }}
     >
       Ny statuskategori
     </ButtonMini>
+
+    {#if !masterySchemas.length}
+      <div class="alert alert-warning mt-4">
+        Skolen må ha minst ett <Link to="/mastery-schemas">mestringsskjema</Link> før du kan opprette
+        statuskategorier.
+      </div>
+    {/if}
 
     {#if statusCategories.length > 0 && !statusCategories.some(schema => schema.isEnabled)}
       <div class="alert alert-warning mt-4">

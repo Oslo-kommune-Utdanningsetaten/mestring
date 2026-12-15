@@ -276,7 +276,7 @@
         </div>
       {/each}
     {:else}
-      <div class="alert alert-info">Ingen mestringsskjemaer for denne skolen</div>
+      <div class="alert alert-info mt-3">Ingen mestringsskjemaer for denne skolen</div>
     {/if}
   {:else}
     <div class="alert alert-info">Velg en skole</div>
