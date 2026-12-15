@@ -77,6 +77,10 @@
     return masterySchemas.find(ms => ms.id === goal?.masterySchemaId)
   }
 
+  const removeObservation = async (observationId: string) => {
+    observations = observations.filter(obs => obs.id !== observationId)
+  }
+
   $effect(() => {
     if (currentSchool) {
       fetchObservations()
@@ -128,6 +132,7 @@
           student={studentsById[observation.studentId]}
           subject={subjects.find(s => s.id === observation.subjectId)}
           onRefreshRequired={() => fetchObservations()}
+          onDeleteRequired={() => removeObservation(observation.id)}
         />
       </div>
     {/each}

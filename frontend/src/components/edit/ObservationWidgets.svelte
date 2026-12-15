@@ -21,6 +21,7 @@
     student,
     subject,
     onRefreshRequired = () => {},
+    onDeleteRequired = () => {},
     widgets,
   }: {
     observation?: ObservationType
@@ -28,6 +29,7 @@
     student: UserType
     subject: SubjectType
     onRefreshRequired?: Function
+    onDeleteRequired?: Function
     widgets: Array<'create' | 'update' | 'delete' | 'view' | 'productUrl'>
   } = $props()
 
@@ -73,7 +75,7 @@
         message: `Slettet ${t('observation', { form: 'sin-indef' })}`,
       })
       trackEvent('Observations', 'Delete')
-      onRefreshRequired()
+      onDeleteRequired()
     } catch (error) {
       console.error('Error deleting observation:', error)
       addAlert({

@@ -121,6 +121,19 @@
     }
   }
 
+  const removeObservation = async (goal: GoalDecorated, observation: ObservationType) => {
+    // The actual delete of the observation has already been handled in ObservationWidgets, here we just update the local state
+    goal.observations = (goal.observations || []).filter(
+      (obs: ObservationType) => obs.id !== observation.id
+    )
+    // Trigger reactivity for mutated group
+    if (goal.isIndividual) {
+      goalsIndividual = goalsIndividual.map(g => (g.id === goal.id ? { ...goal } : g))
+    } else {
+      goalsGroup = goalsGroup.map(g => (g.id === goal.id ? { ...goal } : g))
+    }
+  }
+
   $effect(() => {
     if (student && subject) {
       fetchGoals()
@@ -259,7 +272,7 @@
     </div>
 
     {#if isExpanded}
-      <div class="goal-secondary-row pt-3">
+      <div class="goal-secondary-row">
         {#if goal.observations?.length}
           {#each goal.observations as observation (observation.id)}
             <div class="card shadow-sm p-3 mb-3">
@@ -270,6 +283,7 @@
                 {subject}
                 masterySchema={getMasterySchmemaForGoal(goal)}
                 onRefreshRequired={() => fetchGoals()}
+                onDeleteRequired={() => removeObservation(goal, observation)}
               />
             </div>
           {/each}
@@ -283,6 +297,7 @@
       </div>
       <div class="my-3">
         {#if goal.isIndividual}
+          <!-- Allow in-situ editing of individual goals -->
           <GoalWidgets
             {goal}
             {student}
@@ -295,14 +310,6 @@
             disabledWidgets={goal.observations?.length > 0 ? ['delete'] : []}
             buttonSize="large"
           />
-        {:else}
-          <p>
-            Dette {t('goal', { form: 'sin-def' })} er ikke individuelt, men gitt for <Link
-              to={`/groups/${goal.groupId}/`}
-            >
-              hele gruppa
-            </Link>.
-          </p>
         {/if}
       </div>
     {/if}

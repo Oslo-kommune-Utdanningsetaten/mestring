@@ -17,6 +17,7 @@
     student,
     subject,
     onRefreshRequired = () => {},
+    onDeleteRequired = () => {},
     widgets = ['view', 'delete', 'update', 'productUrl'],
     header,
   }: {
@@ -26,6 +27,7 @@
     student?: UserType
     subject?: SubjectType
     onRefreshRequired?: Function
+    onDeleteRequired?: Function
     widgets?: Array<'update' | 'delete' | 'view' | 'productUrl'>
     header?: Snippet
   } = $props()
@@ -48,74 +50,75 @@
 </script>
 
 <div class="observation-card">
-    <div class="observation-mastery-panel" style:--mastery-color={masteryColor}>
-      {#if observation.masteryDescription || observation.feedforward}
-        <!-- Description and/or feedforward -->
-        {#if observation.masteryDescription}
-          <span class="mastery-text">
-            <span class="mastery-icon">←</span>
-            {observation.masteryDescription}
-          </span>
-        {/if}
-        {#if observation.masteryDescription && observation.feedforward}
-          <hr class="mastery-divider" />
-        {/if}
-        {#if observation.feedforward}
-          <div class="mastery-text">
-            <span class="mastery-icon">→</span>
-            {observation.feedforward}
-          </div>
-        {/if}
-        {#if hasMasteryValue}
-          <span class="mastery-value-corner">
-            <span class="mastery-level-title-corner">
-              {masteryTitle}
-              {#if isMasteryValueVisible}
-                ({observation.masteryValue})
-              {/if}
-            </span>
-          </span>
-        {/if}
-      {:else if hasMasteryValue}
-        <!-- Only value -->
-        <div class="mastery-only">
-          <span class="mastery-level-title-only">{masteryTitle}</span>
-          {#if isMasteryValueVisible}
-            <span class="mastery-value-only">{observation.masteryValue}</span>
-          {/if}
-        </div>
-      {:else}
-        <!-- Nothing much to see here -->
-        <span class="mastery-empty">–</span>
+  <div class="observation-mastery-panel" style:--mastery-color={masteryColor}>
+    {#if observation.masteryDescription || observation.feedforward}
+      <!-- Description and/or feedforward -->
+      {#if observation.masteryDescription}
+        <span class="mastery-text">
+          <span class="mastery-icon">←</span>
+          {observation.masteryDescription}
+        </span>
       {/if}
-    </div>
-
-    {#if tags.length}
-      <div class="observation-tags">
-        <Tags {tags} />
+      {#if observation.masteryDescription && observation.feedforward}
+        <hr class="mastery-divider" />
+      {/if}
+      {#if observation.feedforward}
+        <div class="mastery-text">
+          <span class="mastery-icon">→</span>
+          {observation.feedforward}
+        </div>
+      {/if}
+      {#if hasMasteryValue}
+        <span class="mastery-value-corner">
+          <span class="mastery-level-title-corner">
+            {masteryTitle}
+            {#if isMasteryValueVisible}
+              ({observation.masteryValue})
+            {/if}
+          </span>
+        </span>
+      {/if}
+    {:else if hasMasteryValue}
+      <!-- Only value -->
+      <div class="mastery-only">
+        <span class="mastery-level-title-only">{masteryTitle}</span>
+        {#if isMasteryValueVisible}
+          <span class="mastery-value-only">{observation.masteryValue}</span>
+        {/if}
       </div>
+    {:else}
+      <!-- Nothing much to see here -->
+      <span class="mastery-empty">–</span>
     {/if}
+  </div>
 
-    <div class="observation-meta">
-      {@render header?.()}
-      <div class="observation-author">
-        <ObservationVisibilityMarker {observation} />
-        <AuthorInfo item={observation} />
-      </div>
+  {#if tags.length}
+    <div class="observation-tags">
+      <Tags {tags} />
     </div>
+  {/if}
 
-    {#if goal && student && subject}
-      <div class="observation-widgets">
-        <ObservationWidgets
-          {observation}
-          {goal}
-          {student}
-          {subject}
-          {onRefreshRequired}
-          {widgets}
-        />
-      </div>
-    {/if}
+  <div class="observation-meta">
+    {@render header?.()}
+    <div class="observation-author">
+      <ObservationVisibilityMarker {observation} />
+      <AuthorInfo item={observation} />
+    </div>
+  </div>
+
+  {#if goal && student && subject}
+    <div class="observation-widgets">
+      <ObservationWidgets
+        {observation}
+        {goal}
+        {student}
+        {subject}
+        {widgets}
+        {onRefreshRequired}
+        {onDeleteRequired}
+      />
+    </div>
+  {/if}
 </div>
 
 <style>
