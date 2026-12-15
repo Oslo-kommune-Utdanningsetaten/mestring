@@ -18,7 +18,9 @@
   import { dataStore } from '../stores/data'
   import { trackEvent } from '../stores/analytics'
   import { t } from '../stores/translations'
+  import { myFavoriteSubjectIds } from '../stores/localStorageFunctions'
 
+  import '@oslokommune/punkt-elements/dist/pkt-tabs.js'
   import StudentSubjectGoals from '../components/StudentSubjectGoals.svelte'
   import GoalWidgets from '../components/edit/GoalWidgets.svelte'
   import ButtonMini from '../components/ButtonMini.svelte'
@@ -34,6 +36,27 @@
   let individualStudentGoalsCount = $state<number | undefined>(undefined)
   let isLoading = $state<boolean>(false)
   let { currentSchool } = $derived($dataStore) satisfies AppData
+
+  // Teachers who have picked "Mine fag" on their profile page see those subjects first,
+  // the rest of the subjects are one click away
+  let isShowingAllSubjects = $state(false)
+  const favoriteSubjectIds = $derived($myFavoriteSubjectIds || [])
+  const isFilteringSubjects = $derived(
+    !!$dataStore.currentUser?.isTeacher &&
+      favoriteSubjectIds.length > 0 &&
+      subjects.some(s => favoriteSubjectIds.includes(s.id))
+  )
+  const visibleSubjects = $derived(
+    isFilteringSubjects && !isShowingAllSubjects
+      ? subjects.filter(s => favoriteSubjectIds.includes(s.id))
+      : subjects
+  )
+  // One tab per subject, only the selected subject's goals are rendered
+  let selectedSubjectId = $state<string | null>(null)
+  const selectedSubject = $derived(
+    visibleSubjects.find(s => s.id === selectedSubjectId) || visibleSubjects[0]
+  )
+  const hiddenSubjectCount = $derived(subjects.length - visibleSubjects.length)
 
   const fetchStudentData = async () => {
     isLoading = true
@@ -194,11 +217,38 @@
 
       {#if subjects.length > 0}
         <ul class="list-group list-group-flush">
-          {#each subjects as subject (subject.id)}
-            <li class="list-group-item py-3">
-              <StudentSubjectGoals {subject} {student} />
+          {#if visibleSubjects.length > 1}
+            <li class="list-group-item pt-3 pb-0">
+              <pkt-tabs
+                ontab-selected={(event: CustomEvent) =>
+                  (selectedSubjectId = visibleSubjects[event.detail.index]?.id ?? null)}
+              >
+                {#each visibleSubjects as subject, index (subject.id)}
+                  <pkt-tab-item {index} active={selectedSubject?.id === subject.id}>
+                    {subject.shortName || subject.displayName}
+                  </pkt-tab-item>
+                {/each}
+              </pkt-tabs>
             </li>
-          {/each}
+          {/if}
+          {#if selectedSubject}
+            {#key selectedSubject.id}
+              <li class="list-group-item py-3">
+                <StudentSubjectGoals subject={selectedSubject} {student} />
+              </li>
+            {/key}
+          {/if}
+          {#if isFilteringSubjects && (hiddenSubjectCount > 0 || isShowingAllSubjects)}
+            <li class="list-group-item py-3">
+              <button
+                type="button"
+                class="btn btn-outline-primary btn-sm"
+                onclick={() => (isShowingAllSubjects = !isShowingAllSubjects)}
+              >
+                {isShowingAllSubjects ? 'Bare mine fag' : `Vis alle fag (+${hiddenSubjectCount})`}
+              </button>
+            </li>
+          {/if}
         </ul>
       {:else}
         <div class="alert alert-info m-2">

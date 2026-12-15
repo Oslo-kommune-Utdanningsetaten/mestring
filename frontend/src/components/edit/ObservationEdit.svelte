@@ -149,6 +149,16 @@
     }
   })
 
+  // Date the observation is about. Defaults to today, but lets a teacher register what happened earlier.
+  const toDateInputValue = (date: Date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+  const todayDateString = toDateInputValue(new Date())
+  let observedDate = $state<string>(todayDateString)
+  const observedDateToIso = (value: string): string => {
+    if (!value || value >= todayDateString) return new Date().toISOString()
+    return new Date(`${value}T12:00:00`).toISOString()
+  }
+
   const handleToggleVisibility = () => {
     localObservation.isVisibleToStudent = !localObservation.isVisibleToStudent
     localObservation = { ...localObservation } // Trigger reactivity
@@ -167,7 +177,7 @@
         trackEvent('Observations', 'Update')
         action = 'Oppdaterte'
       } else {
-        localObservation.observedAt = new Date().toISOString() // only set when creating a new observation
+        localObservation.observedAt = observedDateToIso(observedDate) // only set when creating a new observation
         await observationsCreate({
           body: localObservation as any,
         })
@@ -226,6 +236,21 @@
         checked={localObservation.isVisibleToStudent}
         onchange={() => handleToggleVisibility()}
       ></pkt-checkbox>
+    {/if}
+
+    {#if !localObservation.id && !isPreviewModeEnabled}
+      <div class="form-group mt-4">
+        <label for="observed-date" class="form-label">
+          Dato for {t('observation', { form: 'sin-indef' })}
+        </label>
+        <input
+          id="observed-date"
+          type="date"
+          class="form-control w-auto rounded-0 border-2 border-primary"
+          max={todayDateString}
+          bind:value={observedDate}
+        />
+      </div>
     {/if}
 
     {#if masterySchema?.config?.isSubjectTagsEnabled}
