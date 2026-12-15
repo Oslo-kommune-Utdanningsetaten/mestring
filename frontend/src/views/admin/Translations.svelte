@@ -15,6 +15,7 @@
   const handleDone = () => {
     schoolWip = null
     isEditorOpen = false
+    window.location.reload()
   }
 
   const handleEditTranslations = () => {
