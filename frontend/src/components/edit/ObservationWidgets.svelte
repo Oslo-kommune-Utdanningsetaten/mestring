@@ -20,16 +20,16 @@
     goal,
     student,
     subject,
-    onRefreshRequired = () => {},
-    onDeleteRequired = () => {},
+    onRefresh = () => {},
+    onDelete = () => {},
     widgets,
   }: {
     observation?: ObservationType
     goal: GoalType
     student: UserType
     subject: SubjectType
-    onRefreshRequired?: Function
-    onDeleteRequired?: Function
+    onRefresh?: Function
+    onDelete?: Function
     widgets: Array<'create' | 'update' | 'delete' | 'view' | 'productUrl'>
   } = $props()
 
@@ -75,7 +75,7 @@
         message: `Slettet ${t('observation', { form: 'sin-indef' })}`,
       })
       trackEvent('Observations', 'Delete')
-      onDeleteRequired()
+      onDelete()
     } catch (error) {
       console.error('Error deleting observation:', error)
       addAlert({
@@ -156,7 +156,7 @@
   ariaLabel="Rediger {t('observation', { form: 'sin-indef' })}"
   onClosed={() => {
     observationWip = null
-    onRefreshRequired()
+    onRefresh()
   }}
 >
   {#if observationWip}
@@ -170,7 +170,7 @@
       onDone={() => {
         observationWip = null
         isObservationEditorOpen = false
-        onRefreshRequired()
+        onRefresh()
       }}
     />
   {/if}

@@ -161,7 +161,7 @@
                 {goal}
                 {student}
                 {subject}
-                onRefreshRequired={() => fetchData()}
+                onRefresh={() => fetchData()}
                 widgets={['create']}
               />
             </span>

@@ -16,8 +16,8 @@
     goal,
     student,
     subject,
-    onRefreshRequired = () => {},
-    onDeleteRequired = () => {},
+    onRefresh = () => {},
+    onDelete = () => {},
     widgets = ['view', 'delete', 'update', 'productUrl'],
     header,
   }: {
@@ -26,8 +26,8 @@
     goal?: GoalType
     student?: UserType
     subject?: SubjectType
-    onRefreshRequired?: Function
-    onDeleteRequired?: Function
+    onRefresh?: Function
+    onDelete?: Function
     widgets?: Array<'update' | 'delete' | 'view' | 'productUrl'>
     header?: Snippet
   } = $props()
@@ -114,8 +114,8 @@
         {student}
         {subject}
         {widgets}
-        {onRefreshRequired}
-        {onDeleteRequired}
+        {onRefresh}
+        {onDelete}
       />
     </div>
   {/if}

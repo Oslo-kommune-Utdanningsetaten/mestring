@@ -8,7 +8,12 @@
   import MasteryLevelTitle from './MasteryLevelTitle.svelte'
   import ObservationWidgets from './edit/ObservationWidgets.svelte'
 
-  const { student, goal, subject, onRefreshNeeded } : {
+  const {
+    student,
+    goal,
+    subject,
+    onRefreshNeeded,
+  }: {
     student: UserType
     goal: GoalDecorated
     subject: SubjectType
@@ -46,14 +51,18 @@
             {goal}
             {student}
             {subject}
-            onRefreshRequired={() => onRefreshNeeded()}
+            onRefresh={() => onRefreshNeeded()}
             widgets={['view', 'update', 'delete']}
           />
         </span>
       </div>
     {/each}
   {:else}
-    <p>Ingen {t('observation', { form: 'plu-indef', capitalize: true })} for dette {t('goal', { form: 'sin-def' })}.</p>
+    <p>
+      Ingen {t('observation', { form: 'plu-indef', capitalize: true })} for dette {t('goal', {
+        form: 'sin-def',
+      })}.
+    </p>
   {/if}
 </div>
 

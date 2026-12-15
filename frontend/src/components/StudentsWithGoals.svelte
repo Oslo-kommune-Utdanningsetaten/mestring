@@ -223,7 +223,7 @@
             {goal}
             {student}
             {subject}
-            onRefreshRequired={() => onRefreshRequired()}
+            onRefresh={() => onRefreshRequired()}
             widgets={['create']}
           />
         </span>

@@ -253,7 +253,7 @@
           {goal}
           {student}
           {subject}
-          onRefreshRequired={() => fetchGoals()}
+          onRefresh={() => fetchGoals()}
           widgets={['create']}
         />
       </span>
@@ -282,8 +282,8 @@
                 {student}
                 {subject}
                 masterySchema={getMasterySchmemaForGoal(goal)}
-                onRefreshRequired={() => fetchGoals()}
-                onDeleteRequired={() => removeObservation(goal, observation)}
+                onRefresh={() => fetchGoals()}
+                onDelete={() => removeObservation(goal, observation)}
               />
             </div>
           {/each}

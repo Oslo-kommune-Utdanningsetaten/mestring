@@ -131,8 +131,8 @@
           goal={cachedGoals[observation.goalId]}
           student={studentsById[observation.studentId]}
           subject={subjects.find(s => s.id === observation.subjectId)}
-          onRefreshRequired={() => fetchObservations()}
-          onDeleteRequired={() => removeObservation(observation.id)}
+          onRefresh={() => fetchObservations()}
+          onDelete={() => removeObservation(observation.id)}
         />
       </div>
     {/each}
