@@ -239,7 +239,7 @@
           <StatusWidgets
             {student}
             {subject}
-            onRefreshRequired={() => onRefreshRequired()}
+            onRefresh={() => onRefreshRequired()}
             widgets={['create']}
           />
         </div>

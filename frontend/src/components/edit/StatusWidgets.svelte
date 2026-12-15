@@ -19,18 +19,20 @@
     status,
     student,
     subject,
-    onRefreshRequired,
     widgets,
     disabledWidgets,
     buttonSize,
+    onRefresh = () => {},
+    onDelete = () => {},
   }: {
     status?: StatusType
     student?: UserType
     subject?: SubjectType
-    onRefreshRequired: Function
     widgets: Array<'create' | 'update' | 'delete' | 'view'>
     disabledWidgets?: Array<'create' | 'update' | 'delete' | 'view'>
     buttonSize?: 'small' | 'large'
+    onRefresh?: Function
+    onDelete?: Function
   } = $props()
 
   let statusWip = $state<StatusType | {} | null>(null)
@@ -94,12 +96,7 @@
         message: 'Slettet ' + t('status', { form: 'sin-indef' }),
       })
       trackEvent('Status', 'Delete')
-      if (location.pathname.includes('/statuses/')) {
-        onRefreshRequired()
-      } else {
-        // If not on the /statuses/risk page, navigate back
-        window.history.back()
-      }
+      onDelete()
     } catch (error) {
       console.error('Error deleting status:', error)
       addAlert({
@@ -209,7 +206,7 @@
   ariaLabel={'Rediger ' + t('status', { form: 'sin-indef' })}
   onClosed={() => {
     statusWip = null
-    onRefreshRequired()
+    onRefresh()
   }}
 >
   {#if statusWip}
@@ -218,7 +215,7 @@
       onDone={() => {
         statusWip = null
         isStatusEditorOpen = false
-        onRefreshRequired()
+        onRefresh()
       }}
     />
   {/if}

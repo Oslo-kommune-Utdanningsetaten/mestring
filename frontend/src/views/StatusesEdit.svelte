@@ -259,8 +259,8 @@
                           {status}
                           {student}
                           {subject}
-                          onRefreshRequired={() =>
-                            refetchDataForStudent(status.studentId as string)}
+                          onRefresh={() => refetchDataForStudent(status.studentId as string)}
+                          onDelete={() => refetchDataForStudent(status.studentId as string)}
                           widgets={['update', 'delete']}
                         />
                       {/if}

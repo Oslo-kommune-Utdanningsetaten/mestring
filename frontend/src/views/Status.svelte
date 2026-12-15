@@ -11,7 +11,9 @@
   import Link from '../components/Link.svelte'
   import StatusWidgets from '../components/edit/StatusWidgets.svelte'
 
-  let { statusId } : {
+  let {
+    statusId,
+  }: {
     statusId: string
   } = $props()
 
@@ -92,7 +94,11 @@
             {status}
             {student}
             {subject}
-            onRefreshRequired={() => fetchData()}
+            onRefresh={() => fetchData()}
+            onDelete={() => {
+              // Current page no longer exists, navigate back
+              window.history.back()
+            }}
             widgets={['update', 'delete']}
             buttonSize="large"
           />

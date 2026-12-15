@@ -173,7 +173,7 @@
     widgets={['create']}
   />
 
-  <StatusWidgets {student} {subject} onRefreshRequired={() => statusesKey++} widgets={['create']} />
+  <StatusWidgets {student} {subject} onRefresh={() => statusesKey++} widgets={['create']} />
 
   {#key statusesKey}
     <Statuses {student} {subject} />
