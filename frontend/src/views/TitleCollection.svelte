@@ -11,6 +11,8 @@
   import { dataStore } from '../stores/data'
   import { hasUserAccessToFeature } from '../stores/access'
   import { t } from '../stores/translations'
+  import { addAlert } from '../stores/alerts'
+  import { parseTitlesFile } from '../utils/parseTitlesFile'
 
   import ButtonMini from '../components/ButtonMini.svelte'
   import ButtonIcon from '../components/ButtonIcon.svelte'
@@ -60,6 +62,48 @@
       console.error(`Could not fetch or create title collection`, error)
     } finally {
       titleCollection = collection
+    }
+  }
+
+  let fileInputElement = $state<HTMLInputElement | null>(null)
+
+  // Add titles from a file (.json, .csv or .txt), merged with the existing list
+  const handleFileSelected = async (event: Event) => {
+    const input = event.target as HTMLInputElement
+    const file = input.files?.[0]
+    input.value = '' // allow choosing the same file again
+    if (!file || !titleCollection) return
+    try {
+      const parsed = parseTitlesFile(file.name, await file.text())
+      const existingTitles = (titleCollection.titles as string[] | undefined) ?? []
+      const tooLong = parsed.filter(title => title.length > maxTitleLength)
+      const fresh = parsed.filter(
+        title => title.length <= maxTitleLength && !existingTitles.includes(title)
+      )
+      if (fresh.length === 0) {
+        addAlert({
+          type: 'warning',
+          message: parsed.length
+            ? 'Alle titlene i filen finnes allerede (eller er for lange).'
+            : 'Fant ingen titler i filen.',
+        })
+        return
+      }
+      await handleAddTitle(fresh.join('\n'))
+      const skipped = parsed.length - fresh.length
+      const skippedNote = skipped
+        ? ` ${skipped} ble hoppet over (finnes fra før${tooLong.length ? `, ${tooLong.length} har over ${maxTitleLength} tegn` : ''}).`
+        : ''
+      addAlert({
+        type: 'success',
+        message: `La til ${fresh.length} nye titler fra ${file.name}.${skippedNote}`,
+      })
+    } catch (error) {
+      console.error('Could not read titles from file', error)
+      addAlert({
+        type: 'danger',
+        message: error instanceof Error ? error.message : 'Kunne ikke lese filen.',
+      })
     }
   }
 
@@ -254,6 +298,29 @@
                 Legg til
               </ButtonMini>
             {/if}
+            <input
+              type="file"
+              class="visually-hidden"
+              accept=".json,.csv,.txt,application/json,text/csv,text/plain"
+              bind:this={fileInputElement}
+              onchange={handleFileSelected}
+              aria-label="Last opp fil med titler"
+            />
+            <ButtonMini
+              options={{
+                title: 'Last opp en fil (.json, .csv eller .txt) med titler',
+                iconName: 'document-plain',
+                skin: 'secondary',
+                variant: 'icon-left',
+                onClick: () => fileInputElement?.click(),
+              }}
+            >
+              Last opp fil
+            </ButtonMini>
+          </div>
+          <div class="text-muted small mb-2">
+            Filen kan være JSON (liste med tekster), CSV (første kolonne) eller tekst med én tittel
+            per linje. Titler som finnes fra før hoppes over.
           </div>
 
           {#if !isTextAreaInputEnabled}

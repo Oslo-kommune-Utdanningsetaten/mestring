@@ -43,3 +43,10 @@ export const isMasteryBarChartVisible = () => {
   const result = localStorage<string>('isMasteryBarChartVisible').get()
   return Boolean(result)
 }
+
+// Subjects the user follows day to day (shown on the home page and as subject filter on the student page)
+export const myFavoriteSubjectIds = localStorage<string[]>('myFavoriteSubjectIds')
+
+// How many days without an observation before a student is flagged
+export const DEFAULT_STALE_OBSERVATION_DAYS = 14
+export const staleObservationDays = localStorage<number>('staleObservationDays')
