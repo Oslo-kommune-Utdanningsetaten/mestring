@@ -24,7 +24,7 @@
   let titleTextInputElement = $state<HTMLInputElement | null>(null)
   let titleTextAreaElement = $state<HTMLTextAreaElement | null>(null)
   let titlesListElement = $state<HTMLElement | null>(null)
-  let isTextAreaInputEnabled = $state<boolean>(false)
+  let isTextAreaInputEnabled = $state<boolean>(true)
   let newTitleValue = $state<string | undefined>(undefined)
 
   const schoolId = $derived($dataStore.currentSchool?.id)
