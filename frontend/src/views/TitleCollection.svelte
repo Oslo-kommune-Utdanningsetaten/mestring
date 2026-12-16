@@ -311,7 +311,7 @@
                 {#if $hasUserAccessToFeature('titleCollection', 'update', {})}
                   <ButtonMini
                     options={{
-                      title: 'Slett title',
+                      title: 'Slett tittel',
                       iconName: 'trash-can',
                       skin: 'tertiary',
                       variant: 'icon-only',
