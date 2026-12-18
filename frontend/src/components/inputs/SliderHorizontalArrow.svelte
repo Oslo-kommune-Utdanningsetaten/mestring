@@ -81,7 +81,7 @@
           : 'justify-content-center text-center'}"
       style="width: {calculateRungWidth(index)}%;"
     >
-      <span class="pb-1 mx-2 lh-sm">
+      <span class="lh-sm mastery-level-title">
         {masteryLevel.title}
       </span>
     </span>
@@ -100,18 +100,19 @@
     </div>
     <ObservationMarkers {observations} calculatePosition={calculateThumbCenter} inset="0 -1px" />
   {/if}
-</div>
 
-<div
-  class="input-container d-flex align-items-end mt-{marginTop} mb-4"
-  bind:clientWidth={inputContainerWidth}
->
   {#if masterySchema?.config?.isMasteryValueVisible}
     <!-- mastery value number -->
     <div id="value-indicator" style="left: {thumbCenterX}px;">
       {safeMasteryValue}
     </div>
   {/if}
+</div>
+
+<div
+  class="input-container d-flex align-items-end mt-{marginTop} mb-4"
+  bind:clientWidth={inputContainerWidth}
+>
   {#if masterySchema?.config?.isMasteryValueInputEnabled && isInputEnabled}
     <!-- slider input -->
     <input
@@ -134,15 +135,21 @@
 
   .stairs-container {
     position: relative;
-    height: 200px;
+    height: 100%;
     width: 100%;
-    border: 1px solid var(--bs-gray);
   }
 
   .input-container {
     position: relative;
     height: 20px;
     width: 100%;
+  }
+
+  .mastery-level-title {
+    font-weight: 600;
+    z-index: 1;
+    padding: 0 0.3rem;
+    background-color: rgba(255, 255, 255, 0.6);
   }
 
   #increment-indicator {
@@ -198,10 +205,13 @@
 
   #value-indicator {
     position: absolute;
-    bottom: 2em;
+    top: 10%;
     left: 0;
     text-align: center;
     width: auto;
+    padding: 0.6rem 0.75rem;
+    background-color: rgba(255, 255, 255, 0.6);
+    border-radius: 50%;
     transform: translateX(-50%);
   }
 

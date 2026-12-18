@@ -38,6 +38,10 @@ export type HasUserAccessToFeatureOptions = {
   createdById?: string
 }
 
+export type ObservationWithTagsArray = ObservationType & {
+  tags?: string[] | undefined
+}
+
 export type GoalDecorated = GoalType & {
   masteryData?: MasteryData | null
   observations?: ObservationType[]

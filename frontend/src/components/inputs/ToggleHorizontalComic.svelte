@@ -27,36 +27,46 @@
   const selectedColor = $derived(masteryLevels[Math.max(0, selectedIndex)]?.color ?? '#ffd700')
 </script>
 
-{#if label}
-  <span id={labelId} class="form-label">
-    {label}
-  </span>
-{/if}
-<div
-  class="comic-radio-group"
-  role="group"
-  aria-labelledby={labelId}
-  style="--option-count: {masteryLevels.length}; --selected-index: {selectedIndex}; --selected-color: {selectedColor}"
->
-  {#each masteryLevels as level, i}
-    <input
-      type="radio"
-      name={inputName}
-      id="mastery-{inputName}-{i}"
-      value={level.minValue}
-      bind:group={masteryValue}
-      disabled={!isInputEnabled || !masterySchema?.config?.isMasteryValueInputEnabled}
-    />
-    <label for="mastery-{inputName}-{i}">
-      {level.title}
-    </label>
-  {/each}
-  <div class="comic-glider"></div>
+<div class="container">
+  {#if label}
+    <span id={labelId} class="form-label">
+      {label}
+    </span>
+  {/if}
+  <div
+    class="comic-radio-group"
+    role="group"
+    aria-labelledby={labelId}
+    style="--option-count: {masteryLevels.length}; --selected-index: {selectedIndex}; --selected-color: {selectedColor}"
+  >
+    {#each masteryLevels as level, i}
+      <input
+        type="radio"
+        name={inputName}
+        id="mastery-{inputName}-{i}"
+        value={level.minValue}
+        bind:group={masteryValue}
+        disabled={!isInputEnabled || !masterySchema?.config?.isMasteryValueInputEnabled}
+      />
+      <label for="mastery-{inputName}-{i}">
+        {level.title}
+      </label>
+    {/each}
+    <div class="comic-glider"></div>
+  </div>
 </div>
 
 <style>
   .form-label {
     font-weight: 600;
+  }
+
+  .container {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    height: 100%;
+    padding: 0px;
   }
 
   .comic-radio-group {

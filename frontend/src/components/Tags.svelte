@@ -23,6 +23,12 @@
     selectedTags = newSelectedTags
     onChange(newSelectedTags)
   }
+
+  const randomRotation = () => {
+    const degrees = [-3, -2, -1, 1, 2, 3]
+    return `${degrees[Math.floor(Math.random() * degrees.length)]}`
+    //return `${Math.floor(Math.random() * 6) - 3}`
+  }
 </script>
 
 {#if tags.length}
@@ -46,7 +52,10 @@
             <span class="label">{tag}</span>
           </button>
         {:else}
-          <span class="tag">
+          <span
+            class="tag"
+            style="rotate: {randomRotation()}deg; filter: drop-shadow(4px 4px 8px rgba(0,0,0,0.1));"
+          >
             <span class="label">{tag}</span>
           </span>
         {/if}
@@ -71,15 +80,16 @@
   }
 
   .tag {
-    border: 2px solid #d8e0ea;
-    border-radius: 3px;
+    border: 1px solid var(--bs-primary);
+    border-radius: 0px;
     color: var(--bs-primary);
-    padding: 0.35rem 0.75rem;
+    padding: 0.3rem 0.6rem;
     font-weight: 600;
     display: inline-flex;
     align-items: center;
     text-align: left;
     gap: 0.4rem;
+    background-color: white;
   }
 
   button.tag {

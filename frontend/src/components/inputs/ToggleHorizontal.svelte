@@ -22,12 +22,12 @@
   const { masteryLevels } = $derived(calculations)
 </script>
 
-{#if label}
-  <span id={labelId} class="form-label">
-    {label}
-  </span>
-{/if}
-<div class="d-flex justify-content-center">
+<div class="container">
+  {#if label}
+    <span id={labelId} class="form-label">
+      {label}
+    </span>
+  {/if}
   <div class="radio-buttons" role="group" aria-labelledby={labelId}>
     {#each masteryLevels as masteryLevel}
       <label class="radio" style="--effect-color: {masteryLevel.color}">
@@ -38,7 +38,7 @@
           bind:group={masteryValue}
           disabled={!isInputEnabled || !masterySchema?.config?.isMasteryValueInputEnabled}
         />
-        <span class="name">{masteryLevel.title}</span>
+        <span class="name" class:cursor-pointer={isInputEnabled}>{masteryLevel.title}</span>
       </label>
     {/each}
   </div>
@@ -49,13 +49,20 @@
     font-weight: 600;
   }
 
-  .radio-buttons {
-    position: relative;
+  .container {
     display: flex;
+    flex-direction: column;
+    position: relative;
+    height: 100%;
+    padding: 0px;
+  }
+
+  .radio-buttons {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex-wrap: wrap;
-    border-radius: 0.5rem;
-    box-sizing: border-box;
-    width: 100%;
     font-size: 0.9rem;
     gap: 0.3rem;
   }
@@ -71,7 +78,6 @@
 
   .radio-buttons .radio .name {
     display: flex;
-    cursor: pointer;
     align-items: center;
     justify-content: center;
     border-radius: 0.5rem;
@@ -80,6 +86,10 @@
     color: rgba(51, 65, 85, 1);
     transition: all 0.15s ease-in-out;
     background-color: #ddd;
+  }
+
+  .cursor-pointer {
+    cursor: pointer;
   }
 
   .radio-buttons .radio input:checked + .name {

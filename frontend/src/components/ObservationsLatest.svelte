@@ -1,5 +1,7 @@
 <script lang="ts">
   import type { ObservationType, GoalType, UserType } from '../generated/types.gen'
+  import type { ObservationWithTagsArray } from '../types/models'
+
   import { dataStore } from '../stores/data'
   import { goalsRetrieve, observationsList, usersList } from '../generated/sdk.gen'
   import { USER_ROLES } from '../utils/constants'
@@ -13,7 +15,7 @@
 
   const limit = 10
   let { masterySchemas, currentSchool, currentUser, subjects } = $derived($dataStore)
-  let observations = $state<ObservationType[]>([])
+  let observations = $state<ObservationWithTagsArray[]>([])
   let cachedGoals = $state<Record<string, GoalType>>({})
   let studentsById = $state<Record<string, any>>({})
 

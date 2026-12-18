@@ -190,7 +190,7 @@
 </script>
 
 <div class="observation-edit p-4" bind:this={formContainer}>
-  {#if localObservation}
+  {#if localObservation && student}
     <h3 title={masterySchema.title}>
       {localObservation.id ? 'Redigerer' : 'Ny'}
       {t('observation', { form: 'sin-indef' })}
@@ -199,20 +199,23 @@
     {#if masterySchema?.config?.isMasteryValueInputEnabled}
       <div class="mt-4 mb-5">
         <label for="mastery-value" class="form-label">
-          Hvor godt mestrer {student?.name}
+          Hvor godt mestrer {student.name}
           {#if goal?.title}
             <mark>
               {goal?.title}
             </mark>
           {:else}
-            dette {t('goal', { form: 'sin-def' })}?
+            dette {t('goal', { form: 'sin-def' })}
           {/if}
+          ?
         </label>
-        <MasteryValueInput
-          {masterySchema}
-          {observations}
-          bind:value={localObservation.masteryValue}
-        />
+        <div class="my-4">
+          <MasteryValueInput
+            {masterySchema}
+            {observations}
+            bind:value={localObservation.masteryValue}
+          />
+        </div>
       </div>
     {/if}
 

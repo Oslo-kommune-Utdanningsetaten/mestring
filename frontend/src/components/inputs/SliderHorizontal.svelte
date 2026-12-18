@@ -74,6 +74,13 @@
     ></div>
     <ObservationMarkers {observations} calculatePosition={calculateThumbCenter} />
   {/if}
+
+  {#if masterySchema?.config?.isMasteryValueVisible}
+    <!-- mastery value number -->
+    <div id="value-indicator" style="left: {thumbCenterX}px;">
+      {safeMasteryValue}
+    </div>
+  {/if}
 </div>
 
 <div
@@ -82,13 +89,6 @@
     : '3'} mb-4"
   bind:clientWidth={inputContainerWidth}
 >
-  {#if masterySchema?.config?.isMasteryValueVisible}
-    <!-- mastery value number -->
-    <div id="value-indicator" style="left: {thumbCenterX}px;">
-      {safeMasteryValue}
-    </div>
-  {/if}
-
   {#if masterySchema?.config?.isMasteryValueInputEnabled && isInputEnabled}
     <!-- slider input -->
     <input
@@ -111,7 +111,7 @@
 
   .stairs-container {
     position: relative;
-    height: 200px;
+    height: 100%;
     width: 100%;
   }
 
@@ -133,10 +133,13 @@
 
   #value-indicator {
     position: absolute;
-    bottom: 2em;
+    top: 10%;
     left: 0;
     text-align: center;
     width: auto;
+    padding: 0.6rem 0.75rem;
+    background-color: rgba(255, 255, 255, 0.6);
+    border-radius: 50%;
     transform: translateX(-50%);
   }
 
