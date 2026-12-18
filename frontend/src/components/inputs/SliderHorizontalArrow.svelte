@@ -50,6 +50,10 @@
 
   const marginTop = $derived(masterySchema?.config?.isMasteryValueVisible ? '5' : '3')
 
+  const isSliderVisible = $derived(
+    !!masterySchema?.config?.isMasteryValueInputEnabled && isInputEnabled
+  )
+
   // Set default value when masteryValue is null/undefined and schema is available
   $effect(() => {
     if ((masteryValue === null || masteryValue === undefined) && hasLevels) {
@@ -65,13 +69,17 @@
   ></div>
 {/snippet}
 
+<div class="d-flex flex-column h-100">
 {#if label}
   <label class="form-label" for="mastery-slider">
     {label}
   </label>
 {/if}
 
-<div class="stairs-container d-flex align-items-end">
+<div
+  class="stairs-container d-flex align-items-end flex-grow-1"
+  bind:clientWidth={inputContainerWidth}
+>
   {#each masteryLevels as masteryLevel, index}
     <span
       class="rung flex-grow d-flex align-items-end {index === 0
@@ -109,11 +117,8 @@
   {/if}
 </div>
 
-<div
-  class="input-container d-flex align-items-end mt-{marginTop} mb-4"
-  bind:clientWidth={inputContainerWidth}
->
-  {#if masterySchema?.config?.isMasteryValueInputEnabled && isInputEnabled}
+{#if isSliderVisible}
+  <div class="input-container d-flex align-items-end mt-{marginTop} mb-4">
     <!-- slider input -->
     <input
       id="mastery-slider"
@@ -125,7 +130,8 @@
       style="--thumb-width: {thumbWidth}px; --thumb-overhang: {thumbWidth / 2}px;"
       bind:value={masteryValue}
     />
-  {/if}
+  </div>
+{/if}
 </div>
 
 <style>
@@ -135,7 +141,7 @@
 
   .stairs-container {
     position: relative;
-    height: 100%;
+    min-height: 0;
     width: 100%;
   }
 

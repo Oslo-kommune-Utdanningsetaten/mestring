@@ -30,6 +30,10 @@
 
   const safeMasteryValue = $derived(calculations.calculateSafeMasteryValue(masteryValue))
 
+  const isSliderVisible = $derived(
+    !!masterySchema?.config?.isMasteryValueInputEnabled && isInputEnabled
+  )
+
   const calculateRungHeight = (index: number) => {
     return (index + 1) * (100 / calculations.masteryLevels.length)
   }
@@ -42,13 +46,17 @@
   })
 </script>
 
+<div class="d-flex flex-column h-100">
 {#if label}
   <label class="form-label" for="mastery-slider">
     {label}
   </label>
 {/if}
 
-<div class="stairs-container d-flex align-items-end mb-2">
+<div
+  class="stairs-container d-flex align-items-end flex-grow-1 mb-2"
+  bind:clientWidth={inputContainerWidth}
+>
   {#each calculations.masteryLevels as masteryLevel, index}
     <!-- levels -->
     <span
@@ -83,13 +91,12 @@
   {/if}
 </div>
 
-<div
-  class="input-container d-flex align-items-end mt-{masterySchema?.config?.isMasteryValueVisible
-    ? '5'
-    : '3'} mb-4"
-  bind:clientWidth={inputContainerWidth}
->
-  {#if masterySchema?.config?.isMasteryValueInputEnabled && isInputEnabled}
+{#if isSliderVisible}
+  <div
+    class="input-container d-flex align-items-end mt-{masterySchema?.config?.isMasteryValueVisible
+      ? '5'
+      : '3'} mb-4"
+  >
     <!-- slider input -->
     <input
       id="mastery-slider"
@@ -101,7 +108,8 @@
       style="--thumb-width: {thumbWidth}px; --thumb-overhang: {thumbWidth / 2}px;"
       bind:value={masteryValue}
     />
-  {/if}
+  </div>
+{/if}
 </div>
 
 <style>
@@ -111,7 +119,7 @@
 
   .stairs-container {
     position: relative;
-    height: 100%;
+    min-height: 0;
     width: 100%;
   }
 

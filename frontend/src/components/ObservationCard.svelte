@@ -163,8 +163,6 @@
   .mastery-value-column {
     flex: 0 0 8rem;
     height: 12rem;
-    /* flip along the Y axis */
-    transform: scaleX(-1);
   }
 
   .observation-card {

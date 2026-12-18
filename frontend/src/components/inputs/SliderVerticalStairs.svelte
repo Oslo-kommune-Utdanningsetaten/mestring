@@ -22,6 +22,10 @@
   const thumbHeight = 50
   let inputContainerHeight = $state(0)
 
+  const isSliderVisible = $derived(
+    !!masterySchema?.config?.isMasteryValueInputEnabled && isInputEnabled
+  )
+
   const calculations = $derived(useMasteryCalculations(masterySchema))
 
   const calculateThumbCenter = (value: number) =>
@@ -50,8 +54,13 @@
     {label}
   </label>
 
-  <div class="d-flex gap-1 position-relative mt-4 flex-grow-1 input-area">
-    {#if masterySchema?.config?.isMasteryValueInputEnabled && isInputEnabled}
+  <div
+    class="d-flex gap-1 position-relative flex-grow-1 input-area"
+    style="--thumb-height: {thumbHeight}px; --thumb-overhang: {isSliderVisible
+      ? thumbHeight / 2
+      : 0}px;"
+  >
+    {#if isSliderVisible}
       <!-- Slider input -->
       <input
         id="mastery-slider"
@@ -60,8 +69,7 @@
         max={calculations.maxValue}
         step={calculations.inputValueIncrement}
         class="slider"
-        style="--track-height: {inputContainerHeight}px; --thumb-height: {thumbHeight}px; --thumb-overhang: {thumbHeight /
-          2}px;"
+        style="--track-height: {inputContainerHeight}px;"
         bind:value={masteryValue}
       />
     {/if}
@@ -146,6 +154,7 @@
 
   .input-area {
     min-height: 0;
+    padding-block: var(--thumb-overhang);
   }
 
   .rung {

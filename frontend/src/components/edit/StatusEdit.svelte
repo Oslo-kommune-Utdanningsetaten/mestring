@@ -439,7 +439,11 @@
                 Mestring
               {/if}
             </span>
-            <div class:vertical-value-input={isValueInputVertical(currentMasterySchema)}>
+            <div
+              class={isValueInputVertical(currentMasterySchema)
+                ? 'vertical-value-input'
+                : 'horizontal-value-input'}
+            >
               <MasteryValueInput
                 masterySchema={currentMasterySchema}
                 bind:value={localStatus.masteryValue}
@@ -580,6 +584,10 @@
 
   .vertical-value-input {
     height: 25rem;
+  }
+
+  .horizontal-value-input {
+    height: 10rem;
   }
 
   @media (max-width: 480px) {

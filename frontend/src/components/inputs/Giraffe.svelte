@@ -176,7 +176,11 @@
   const viewBox = $derived(`${vbLeft} ${VIEW_TOP} ${vbWidth} ${VIEW_HEIGHT}`)
 </script>
 
-<svg {viewBox} xmlns="http://www.w3.org/2000/svg" style="height: 100%; width: auto;">
+<svg
+  {viewBox}
+  xmlns="http://www.w3.org/2000/svg"
+  style="height: 100%; width: auto; transform: scaleX(-1);"
+>
   <defs>
     <clipPath id={`b-${uid}`}>
       <ellipse cx={BODY_X} cy={BODY_Y} rx={BODY_RX} ry={BODY_RY} />

@@ -197,7 +197,7 @@
     </h3>
 
     {#if masterySchema?.config?.isMasteryValueInputEnabled}
-      <div class="mt-4 mb-5">
+      <div class="my-3">
         <label for="mastery-value" class="form-label">
           Hvor godt mestrer {student.name}
           {#if goal?.title}
@@ -209,7 +209,11 @@
           {/if}
           ?
         </label>
-        <div class="my-4" class:vertical-value-input={isValueInputVertical(masterySchema)}>
+        <div
+          class={isValueInputVertical(masterySchema)
+            ? 'vertical-value-input'
+            : 'horizontal-value-input my-4'}
+        >
           <MasteryValueInput
             {masterySchema}
             {observations}
@@ -219,18 +223,6 @@
       </div>
     {/if}
 
-    {#if $currentSchool.isServiceEnabledForStudents && !$currentUser.isStudent}
-      <pkt-checkbox
-        class="ms-auto"
-        label={localObservation.isVisibleToStudent ? 'Synlig for eleven' : 'IKKE synlig for eleven'}
-        labelPosition="right"
-        isSwitch="true"
-        aria-checked={localObservation.isVisibleToStudent}
-        checked={localObservation.isVisibleToStudent}
-        onchange={() => handleToggleVisibility()}
-      ></pkt-checkbox>
-    {/if}
-
     {#if masterySchema?.config?.isSubjectTagsEnabled}
       {@const allTags = isPreviewModeEnabled
         ? allTagsPreview
@@ -238,7 +230,7 @@
       {@const selectedTags = isPreviewModeEnabled
         ? selectedTagsPreview
         : ((localObservation?.tags || []) as string[])}
-      <div class="mt-5 mb-3">
+      <div class="my-3">
         <Tags tags={allTags} {selectedTags} onChange={handleTagsChange} />
       </div>
     {/if}
@@ -280,6 +272,18 @@
           placeholder="Lenke til prosjekt, produkt, lyd, video el.l."
         />
       </div>
+    {/if}
+
+    {#if $currentSchool.isServiceEnabledForStudents && !$currentUser.isStudent}
+      <pkt-checkbox
+        class="ms-auto mt-4"
+        label={localObservation.isVisibleToStudent ? 'Synlig for eleven' : 'IKKE synlig for eleven'}
+        labelPosition="right"
+        isSwitch="true"
+        aria-checked={localObservation.isVisibleToStudent}
+        checked={localObservation.isVisibleToStudent}
+        onchange={() => handleToggleVisibility()}
+      ></pkt-checkbox>
     {/if}
 
     {#if !isPreviewModeEnabled}
@@ -331,7 +335,11 @@
   }
 
   .vertical-value-input {
-    height: 25rem;
+    height: 20rem;
+  }
+
+  .horizontal-value-input {
+    height: 18rem;
   }
 
   textarea {
