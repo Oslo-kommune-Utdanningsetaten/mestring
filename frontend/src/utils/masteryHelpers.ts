@@ -1,6 +1,11 @@
 import type { MasterySchemaType } from '../generated'
 import type { MasterySchemaWithConfig, MasteryConfigLevel } from '../types/models'
 import { isNumber } from './functions'
+import { VALUE_INPUT_ORIENTATION, VALUE_INPUT_VARIANT } from './constants'
+
+export const isValueInputVertical = (masterySchema?: MasterySchemaWithConfig | null): boolean =>
+  !!masterySchema?.config &&
+  VALUE_INPUT_ORIENTATION[masterySchema.config.valueInput as VALUE_INPUT_VARIANT] === 'vertical'
 
 export const getMasteryLevelColorByValue = (
   value: number,

@@ -14,7 +14,7 @@
     tagCollectionsList,
   } from '../../generated/sdk.gen'
 
-  import { useMasteryCalculations } from '../../utils/masteryHelpers'
+  import { useMasteryCalculations, isValueInputVertical } from '../../utils/masteryHelpers'
   import { dataStore, currentUser, currentSchool } from '../../stores/data'
   import { localStorage } from '../../stores/localStorage'
   import { getPreferredCreatedParams } from '../../stores/localStorageFunctions'
@@ -209,7 +209,7 @@
           {/if}
           ?
         </label>
-        <div class="my-4">
+        <div class="my-4" class:vertical-value-input={isValueInputVertical(masterySchema)}>
           <MasteryValueInput
             {masterySchema}
             {observations}
@@ -328,6 +328,10 @@
 
   .form-group {
     margin-top: 2.5rem;
+  }
+
+  .vertical-value-input {
+    height: 25rem;
   }
 
   textarea {

@@ -168,9 +168,6 @@
     })
   })
 
-  // --- Max rendered height (px) of the giraffe container ---
-  const MAX_HEIGHT = 400
-
   // ViewBox: fixed height (tallest giraffe), variable width
   const VIEW_TOP = -18
   const VIEW_HEIGHT = GROUND + 12 - VIEW_TOP // ~425
@@ -179,7 +176,7 @@
   const viewBox = $derived(`${vbLeft} ${VIEW_TOP} ${vbWidth} ${VIEW_HEIGHT}`)
 </script>
 
-<svg {viewBox} xmlns="http://www.w3.org/2000/svg" style="height: {MAX_HEIGHT}px; width: auto;">
+<svg {viewBox} xmlns="http://www.w3.org/2000/svg" style="height: 100%; width: auto;">
   <defs>
     <clipPath id={`b-${uid}`}>
       <ellipse cx={BODY_X} cy={BODY_Y} rx={BODY_RX} ry={BODY_RY} />

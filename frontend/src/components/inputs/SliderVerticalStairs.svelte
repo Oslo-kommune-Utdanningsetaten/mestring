@@ -45,12 +45,12 @@
   })
 </script>
 
-<div class="mb-2">
+<div class="d-flex flex-column h-100">
   <label class="form-label" for="mastery-slider">
     {label}
   </label>
 
-  <div class="d-flex gap-1 position-relative mt-4">
+  <div class="d-flex gap-1 position-relative mt-4 flex-grow-1 input-area">
     {#if masterySchema?.config?.isMasteryValueInputEnabled && isInputEnabled}
       <!-- Slider input -->
       <input
@@ -142,7 +142,10 @@
     justify-content: flex-start;
     align-items: flex-end;
     width: 100%;
-    height: 200px;
+  }
+
+  .input-area {
+    min-height: 0;
   }
 
   .rung {

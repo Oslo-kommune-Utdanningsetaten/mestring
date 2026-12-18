@@ -44,39 +44,53 @@
   })
 </script>
 
-<label class="form-label" for="mastery-slider">
-  {label}
-</label>
+<div class="container">
+  <label class="form-label" for="mastery-slider">
+    {label}
+  </label>
 
-<div class="d-flex gap-1 position-relative">
-  {#if masterySchema?.config?.isMasteryValueInputEnabled && isInputEnabled}
-    <input
-      id="mastery-slider"
-      type="range"
-      min={minValue}
-      max={maxValue}
-      step={inputValueIncrement}
-      class="slider"
-      bind:value={masteryValue}
-    />
-    {#if masterySchema?.config?.isMasteryValueVisible && isInputEnabled}
-      <div id="valueIndicatorContainer">
-        <div
-          id="valueIndicator"
-          style="bottom: clamp(0%, calc({thumbYPosition + yOffset}% - 0.75em), calc(100% - 1.5em));"
-        >
-          {safeMasteryValue}
+  <div class="d-flex gap-1 position-relative flex-grow-1 input-area">
+    {#if masterySchema?.config?.isMasteryValueInputEnabled && isInputEnabled}
+      <input
+        id="mastery-slider"
+        type="range"
+        min={minValue}
+        max={maxValue}
+        step={inputValueIncrement}
+        class="slider"
+        bind:value={masteryValue}
+      />
+      {#if masterySchema?.config?.isMasteryValueVisible && isInputEnabled}
+        <div id="valueIndicatorContainer">
+          <div
+            id="valueIndicator"
+            style="bottom: clamp(0%, calc({thumbYPosition +
+              yOffset}% - 0.75em), calc(100% - 1.5em));"
+          >
+            {safeMasteryValue}
+          </div>
         </div>
-      </div>
+      {/if}
     {/if}
-  {/if}
 
-  <div class="giraffe-container">
     <Giraffe min={minValue} max={maxValue} value={masteryValue} />
   </div>
 </div>
 
 <style>
+  .container {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    height: 100%;
+    padding: 0px;
+    margin: 0px;
+  }
+
+  .input-area {
+    min-height: 0;
+  }
+
   #valueIndicatorContainer {
     position: relative;
     width: 3em;

@@ -11,7 +11,11 @@
   import type { StatusTitleInput } from '../../types/models'
   import { statusCreate, statusUpdate, usersRetrieve } from '../../generated/sdk.gen'
 
-  import { areSchemaValuesConsistent, useMasteryCalculations } from '../../utils/masteryHelpers'
+  import {
+    areSchemaValuesConsistent,
+    useMasteryCalculations,
+    isValueInputVertical,
+  } from '../../utils/masteryHelpers'
   import { dataStore, currentUser } from '../../stores/data'
   import {
     fetchGoalsForSubjectAndStudent,
@@ -435,10 +439,12 @@
                 Mestring
               {/if}
             </span>
-            <MasteryValueInput
-              masterySchema={currentMasterySchema}
-              bind:value={localStatus.masteryValue}
-            />
+            <div class:vertical-value-input={isValueInputVertical(currentMasterySchema)}>
+              <MasteryValueInput
+                masterySchema={currentMasterySchema}
+                bind:value={localStatus.masteryValue}
+              />
+            </div>
           </div>
         {/if}
 
@@ -570,6 +576,10 @@
 
   textarea {
     font-size: 1.2rem;
+  }
+
+  .vertical-value-input {
+    height: 25rem;
   }
 
   @media (max-width: 480px) {
